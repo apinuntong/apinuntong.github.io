@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>โปรแกรมออกแบบโครงสร้างรับแผงโซลาร์เซลล์ (ติดพื้น)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f5f9; --card:#ffffff; --ink:#0f172a; --sub:#475569; --line:#e2e8f0;
+  --amber:#d97706; --amber-l:#fef3c7; --teal:#0f766e; --teal-l:#ccfbf1; --blue:#2563eb;
+  --red:#dc2626; --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans Thai','Sarabun',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header.top{background:linear-gradient(120deg,#0f172a,#1e3a5f 60%,#0f766e);color:#fff;padding:18px 0}
+header .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;gap:12px;align-items:center}
+.logo .sun{font-size:34px}
+.logo h1{margin:0;font-size:20px;font-weight:700}
+.logo p{margin:2px 0 0;font-size:13px;color:#cbd5e1}
+button.print{background:var(--amber);border:none;color:#fff;padding:10px 18px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+button.print:hover{background:#b45309}
+main.wrap{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start;padding-top:18px;padding-bottom:40px}
+@media(max-width:960px){main.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.form .grp{border-top:1px dashed var(--line);padding-top:14px;margin-top:14px}
+.form .grp:first-child{border-top:none;padding-top:0;margin-top:0}
+.grp h3{margin:0 0 10px;font-size:15px;color:var(--teal)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+label b{color:var(--ink)}
+input,select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;font-family:inherit;background:#fff}
+input:focus,select:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+.hint{font-size:12px;color:#64748b;margin-top:3px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.presets button{background:var(--teal-l);color:var(--teal);border:1px solid #99f6e4;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600}
+.presets button:hover{background:#99f6e4}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.chip .k{font-size:12px;color:var(--sub)}
+.chip .v{font-size:18px;font-weight:700;color:var(--teal);margin-top:2px}
+.chip .v small{font-size:12px;font-weight:500;color:var(--sub)}
+.chip.hot .v{color:var(--amber)}
+h2.sec{font-size:18px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+h2.sec .n{background:var(--amber);color:#fff;border-radius:8px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.results section{margin-top:18px}
+.diagram{margin-top:14px}
+.diagram .box{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+.diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.diagram .cap{font-size:13px;color:var(--sub);text-align:center;margin-top:8px}
+.diagram .cap b{color:var(--ink)}
+svg text{font-family:'Noto Sans Thai',sans-serif}
+.dir{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+@media(max-width:700px){.dir{grid-template-columns:1fr}}
+.dir ul{margin:0;padding-left:20px}
+.dir li{margin:6px 0}
+.compass{width:140px;height:140px;margin:0 auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f0fdfa;color:var(--teal);font-size:13px}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr.total td{background:var(--amber-l);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.step{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;padding:12px 14px}
+.step .h{font-weight:700;color:var(--teal);margin-bottom:4px}
+.step .h span{display:inline-block;background:var(--teal);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-size:13px;margin-right:6px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px 16px}
+.note ul{margin:6px 0 0;padding-left:20px}
+.note li{margin:5px 0;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12.5px}
+.legend span{background:#f1f5f9;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.isoLegend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13.5px}
+.isoLegend span{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.isoLegend b{color:var(--amber);margin-right:4px}
+.isoPair{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.isoImg{flex:1 1 400px;min-width:320px}
+.isoT{text-align:center;font-size:13.5px;font-weight:700;color:#334155;margin-bottom:6px}
+.isoImg svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.gloss{font-size:13px;color:var(--sub);margin-top:8px}
+footer{background:#0f172a;color:#94a3b8;text-align:center;padding:18px;font-size:13px}
+.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:14px}
+@media print{
+  header.top{background:#0f172a!important;-webkit-print-color-adjust:exact}
+  .form{display:none}
+  main.wrap{grid-template-columns:1fr}
+  .card{box-shadow:none}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <div class="logo">
+      <div class="sun">☀️</div>
+      <div>
+        <h1>โปรแกรมออกแบบโครงสร้างรับแผงโซลาร์เซลล์ (ติดตั้งบนพื้น)</h1>
+        <p>คำนวณขนาดเสา • จำนวนเสา • ขนาดเหล็ก • ฐานราก • ทิศทางติดตั้ง พร้อมแบบภาพที่อ่านง่าย</p>
+      </div>
+    </div>
+    <button class="print" id="btnPrint">🖨️ พิมพ์รายงาน</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ============ ฟอร์ม ============ -->
+  <section class="card form">
+    <div class="grp">
+      <h3>① ข้อมูลแผงโซลาร์เซลล์</h3>
+      <div class="presets">
+        <button data-p="2278,1134,27,550">แผง 550W (ทั่วไป)</button>
+        <button data-p="2108,1048,24,450">แผง 450W</button>
+        <button data-p="1956,992,21,330">แผง 330W</button>
+      </div>
+      <div class="row">
+        <div><label>ความยาวแผง (ด้านยาว)</label><input id="iLen" type="number" value="2278"><div class="hint">มิลลิเมตร (เช่น 2278)</div></div>
+        <div><label>ความกว้างแผง (ด้านสั้น)</label><input id="iWid" type="number" value="1134"><div class="hint">มิลลิเมตร</div></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label>น้ำหนักต่อแผง</label><input id="iKg" type="number" value="27"><div class="hint">กิโลกรัม</div></div>
+        <div><label>กำลังผลิตต่อแผง</label><input id="iWatt" type="number" value="550"><div class="hint">วัตต์ (W)</div></div>
+      </div>
+    </div>
+
+    <div class="grp">
+      <h3>② การเรียงแผงบนโครงสร้าง</h3>
+      <div class="row">
+        <div><label>การวางตัวแผง</label>
+          <select id="iOrient">
+            <option value="port" selected>วางตั้ง (ด้านยาวตั้ง) — นิยม</option>
+            <option value="land">วางนอน (ด้านยาวนอน)</option>
+          </select>
+        </div>
+        <div><label>จำนวนแถวต่อตาราง</label>
+          <select id="iRows"><option>1</option><option selected>2</option><option>3</option></select>
+          <div class="hint">วางตั้ง 2 แถว: ขั้วจ่ายแผงบน–ล่างเจอกันพอดีตรงช่องกลาง ต่อสายอนุกรมได้เลย</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label>จำนวนแผงต่อแถว (ตารางละ)</label><input id="iCols" type="number" value="10"></div>
+        <div><label>จำนวนตารางทั้งหมด</label><input id="iTables" type="number" value="1"><div class="hint">แต่ละตารางเว้นช่องเดิน 0.5 ม.</div></div>
+      </div>
+      <div style="margin-top:10px"><label>จำนวน "แถวของตาราง" (เว้นระยะกันเงา)</label>
+        <select id="iTRows"><option selected>1</option><option>2</option><option>3</option><option>4</option></select>
+        <div class="hint">ถ้ามีหลายแถว โปรแกรมจะคำนวณระยะเว้นแถวกันเงาบังให้</div>
+      </div>
+      <div style="margin-top:10px"><label>ระยะเสา (ช่วงระหว่างเสา)</label>
+        <select id="iBay">
+          <option value="auto" selected>ให้โปรแกรมเลือก — เสาน้อยที่สุดที่ยังแข็งแรง (ระยะกว้างสุด ~6 ม.)</option>
+          <option value="4.0">กว้าง ~4.0 ม. — เสาน้อย เหล็กใหญ่ขึ้นเล็กน้อย</option>
+          <option value="3.0">ปานกลาง ~3.0 ม.</option>
+          <option value="2.0">ถี่ ~2.0 ม. — เสาเยอะ เหล็กรวมมากขึ้น</option>
+        </select>
+        <div class="hint">เสาน้อย = ขุด/เทคอนกรีตน้อยลง งานเร็วขึ้น เหล็กรวมก็ประหยัดกว่า</div>
+      </div>
+      <div style="margin-top:10px"><label>ความแข็งแรงเผื่อไว้ (จำนวนเสา)</label>
+        <select id="iBoost">
+          <option value="1.5" selected>เพิ่มเสา +50% จากที่คำนวณ — แนะนำ แข็งแรงเผื่อเป็นเผื่อฉุกเฉิน</option>
+          <option value="2">เพิ่มเสา +100% — แข็งแรงสูงสุด</option>
+          <option value="1">ตามที่คำนวณพอดี — เสาน้อยที่สุด</option>
+        </select>
+        <div class="hint">เพิ่มเสาแต่ระยะไม่ถี่กว่า 2 ม./ช่วง — โครงเล็กจะไม่โดนเสาเกินจำเป็น และไซซ์เหล็กปรับตามช่วงจริง</div>
+      </div>
+      <div style="margin-top:10px"><label>รูปแบบรางรองรับแผง</label>
+        <select id="iRailsys">
+          <option value="A" selected>แบบ A: คานเอียงคู่เสาละ 1 ตัว + คานขวาง 4 แนวบนคาน (ติดตั้งง่าย) — ไม่มีราง/คานยอด/ท่อขอบ</option>
+          <option value="base">เดิม: รางตามแนวลาดทุกแนวขอบแผง + คานยอดกลาง + ท่อขอบ</option>
+          <option value="B">แบบ B: รางขวางรับแผงล้วน (สลับเป็นวางนอน)</option>
+          <option value="C">แบบ C: รางเดิมครบ + คานขวาง 2 แนวเสริม</option>
+        </select>
+        <div class="hint">A (ค่าเริ่มต้น) = คานเอียง 1 ตัวต่อคู่เสา (จากเสาสูง→เสาต่ำ) + คานขวาง 4 แนวพาดบนคาน (2 ปลาย + 2 กลางที่ 1/3–2/3) — ติดตั้งง่าย • B = รางขวางเหมือนวางนอน • C = เพิ่มคานขวาง 2 แนวโดยไม่ตัดราง</div>
+      </div>
+    </div>
+
+    <div class="grp">
+      <h3>③ การติดตั้งและสภาพแวดล้อม</h3>
+      <div class="row">
+        <div><label>มุมเอียงแผง</label><input id="iTilt" type="number" value="15"><div class="hint">≈ ละติจูดไทย 14–16° (เหตุผลอยู่ในหัวข้อ "ทิศทางการติดตั้ง")</div></div>
+        <div><label>ยกพื้นด้านหน้า</label><input id="iClear" type="number" value="1.2" step="0.1"><div class="hint">เมตร (น้ำท่วม/หญ้า ใช้ 1.2+)</div></div>
+      </div>
+      <div style="margin-top:10px"><label>พื้นที่ติดตั้ง (แรงลม)</label>
+        <select id="iWind">
+          <option value="26" selected>ทั่วไป ในเมือง/ทุ่งนา — ลมปกติ</option>
+          <option value="28">ใกล้ทะเล (กม.จากทะเล &lt; 15 กม.)</option>
+          <option value="30">ชายฝั่ง/เกาะ พื้นที่โล่งริมทะเล</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ผลลัพธ์ ============ -->
+  <div class="results" id="results"></div>
+</main>
+
+<footer>โปรแกรมคำนวณเบื้องต้นเพื่อการกะปริมาณและสั่งงานช่าง — งานขนาดใหญ่หรือพื้นที่เสี่ยง ควรให้วิศวกรโครงสร้างตรวจสอบก่อนก่อสร้าง</footer>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>(+x).toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt0=x=>Math.round(+x).toLocaleString('th-TH');
+const cut=x=>Math.ceil((+x)/0.05)*0.05; // รอบตัดเหล็กขึ้น 5 ซม.
+
+/* ---------- สเปคเหล็กมาตรฐาน (SS400, ค่ายอมโค้งงาน 165 MPa) ---------- */
+const CAT={ // เหล็กกล่องล้วน — ไซซ์มาตรฐานท้องตลาด (กำกับหน่วยนิ้วให้ช่างจับง่าย)
+  purlin:[ // รางรองรับแผง (เรียงจากเบา -> หนัก เพื่อเลือกที่ประหยัดสุดก่อน)
+    {n:'เหล็กกล่อง 40×80 หนา 2.3 มม. (1.5×3 นิ้ว)', short:'กล่อง 40×80×2.3', w:4.2, S:11.0, I:442000},
+    {n:'เหล็กกล่อง 50×100 หนา 2.5 มม. (2×4 นิ้ว)', short:'กล่อง 50×100×2.5', w:5.7, S:19.0, I:952000},
+    {n:'เหล็กกล่อง 60×120 หนา 3.0 มม. (2.5×5 นิ้ว)', short:'กล่อง 60×120×3.0', w:8.2, S:32.9, I:1973000}
+  ],
+  rafter:[ // แกนเอียงรับแผง / คานยอด / คานขวางช่วงยาว
+    {n:'เหล็กกล่อง 50×100 หนา 2.5 มม. (2×4 นิ้ว)', short:'กล่อง 50×100×2.5', w:5.7, S:19.0, I:952000},
+    {n:'เหล็กกล่อง 60×120 หนา 3.0 มม. (2.5×5 นิ้ว)', short:'กล่อง 60×120×3.0', w:8.2, S:32.9, I:1973000},
+    {n:'เหล็กกล่อง 100×100 หนา 4 มม. (4×4 นิ้ว)', short:'กล่อง 100×100×4', w:12.1, S:46.0, I:2363000}
+  ],
+  post:[ // เสา (A = พื้นที่หน้าตัด มม.²)
+    {n:'เหล็กกล่อง 80×80 หนา 3 มม. (3×3 นิ้ว)', short:'กล่อง 80×80×3', w:7.3, S:22.9, A:924},
+    {n:'เหล็กกล่อง 100×100 หนา 4 มม. (4×4 นิ้ว)', short:'กล่อง 100×100×4', w:12.1, S:46.0, A:1536},
+    {n:'เหล็กกล่อง 120×120 หนา 4 มม. (5×5 นิ้ว)', short:'กล่อง 120×120×4', w:14.6, S:69.5, A:1856}
+  ]
+};
+// ท่อขอบ: เชื่อมปลายรางที่ขอบยื่นแผง (วางตั้ง = ขอบหน้า–หลัง / วางนอน = ขอบซ้าย–ขวา)
+const EDGE={n:'เหล็กกล่อง 40×40 หนา 2.3 มม. (1.5×1.5 นิ้ว)', short:'กล่อง 40×40×2.3', w:2.7};
+// เสาค้ำเอียง (แบบ A-frame ตามตัวอย่าง) — รับแรงอัดจากลม ทำโครงสามเหลี่ยมทุกช่วงเสา
+const STRUTS=[
+  {n:'เหล็กกล่อง 40×80 หนา 2.3 มม. (1.5×3 นิ้ว)', short:'กล่อง 40×80×2.3', w:4.2, A:528, Iw:148000},
+  {n:'เหล็กกล่อง 50×100 หนา 2.5 มม. (2×4 นิ้ว)', short:'กล่อง 50×100×2.5', w:5.7, A:725, Iw:320000},
+  {n:'เหล็กกล่อง 100×100 หนา 4 มม. (4×4 นิ้ว)', short:'กล่อง 100×100×4', w:12.1, A:1536, Iw:2363000}
+];
+const FOOT=[
+  {n:'เจาะ Ø50 ซม. ลึก 1.20 ม.', v:0.236, eff:6.6, d:1.2},
+  {n:'เจาะ Ø60 ซม. ลึก 1.50 ม.', v:0.424, eff:12.0, d:1.5}
+];
+const pick=(list,needMa)=>list.find(s=>s.S*0.165>=needMa)||null;
+// เสา: ตรวจทั้งแรงอัดจากน้ำหนักแผง+โครง (N) และโมเมนต์จากลม (Mb) — ผลรวมความเค้นต้องไม่เกิน 1
+const pickPost=(list,Mb,N)=>list.find(s=>{
+  const fa=N*1000/s.A, fb=Mb*1e6/(s.S*1000);   // MPa
+  return fa/150 + fb/165 <= 1;
+})||null;
+// รางรองต้องผ่านทั้งกำลังและการแอ่น (แอ่นเกิน L/150 จะทำให้คลิปแผงหลวมจากลมกระพือ)
+const pickPurlin=(list,needMa,wL,Lmm)=>list.find(s=>s.S*0.165>=needMa &&
+  5*wL*Math.pow(Lmm,4)/(384*200000*s.I) <= Lmm/150)||null;
+// ตำแหน่งแนวรางรอง (โครงมาตรฐานมาจากการคำนวณ)
+function clampYs(d){
+  const ph=d.horizD/d.rows, ys=[];
+  if(d.orient==='land'){ for(let r=0;r<d.rows;r++){ ys.push(r*ph+0.07,(r+1)*ph-0.07); } }
+  else{ for(let i=0;i<=d.rows;i++){ ys.push(Math.min(d.horizD-0.05,Math.max(0.05,i*ph))); } }
+  return ys;
+}
+// ตำแหน่งรางแนวลาด (วางตั้ง) — ใช้ค่าที่คำนวณไว้ (แบบ A = 3 แนว / ปกติ = ทุกขอบแผง)
+function railXs(d){
+  if(d.rails && d.rails.length) return d.rails;
+  const xs=[]; for(let c=0;c<=d.cols;c++) xs.push(Math.min(d.width-0.05,Math.max(0.05,c*d.width/d.cols)));
+  return xs;
+}
+
+/* ---------- เครื่องมือวาดเส้นบอกระยะใน SVG ---------- */
+function dimH(x1,x2,y,label){
+  return `<g stroke="#64748b" stroke-width="1" fill="none">
+    <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/>
+    <line x1="${x1}" y1="${y-5}" x2="${x1}" y2="${y+5}"/><line x1="${x2}" y1="${y-5}" x2="${x2}" y2="${y+5}"/></g>
+    <text x="${(x1+x2)/2}" y="${y-6}" text-anchor="middle" font-size="11.5" fill="#334155">${label}</text>`;
+}
+function dimV(y1,y2,x,label,side=1){
+  const ty=side>0?x+6:x-6, anchor=side>0?'start':'end';
+  return `<g stroke="#64748b" stroke-width="1" fill="none">
+    <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/>
+    <line x1="${x-5}" y1="${y1}" x2="${x+5}" y2="${y1}"/><line x1="${x-5}" y1="${y2}" x2="${x+5}" y2="${y2}"/></g>
+    <text x="${ty}" y="${(y1+y2)/2+4}" text-anchor="${anchor}" font-size="11.5" fill="#334155">${label}</text>`;
+}
+function groundHatch(x1,x2,gy){
+  let s=`<line x1="${x1}" y1="${gy}" x2="${x2}" y2="${gy}" stroke="#334155" stroke-width="2"/>`;
+  for(let x=x1+4;x<x2;x+=13) s+=`<line x1="${x}" y1="${gy}" x2="${x-7}" y2="${gy+9}" stroke="#94a3b8" stroke-width="1"/>`;
+  return s;
+}
+function arrowLeft(x,y){
+  return `<polygon points="${x},${y} ${x+11},${y-5} ${x+11},${y+5}" fill="#d97706"/>
+  <line x1="${x+11}" y1="${y}" x2="${x+60}" y2="${y}" stroke="#d97706" stroke-width="2.5"/>`;
+}
+
+/* ---------- แบบมุมมองด้านข้าง ---------- */
+function svgSide(d){
+  const t=d.tiltR, showGhost=d.tRows>1 && d.tables>1;
+  const emb=d.embed;
+  const xMin=showGhost? -d.pitch : -1.9, xMax=d.horizD+1.9;
+  const s=Math.min(52, 620/(xMax-xMin));
+  const padL=16, gy=34+(d.rearTop+0.55)*s;
+  const H=gy+(emb+0.8)*s+26, W=(xMax-xMin)*s+padL*2;
+  const X=x=>padL+(x-xMin)*s, Y=y=>gy-y*s;
+  const th=0.075, nX=-Math.sin(t), nY=Math.cos(t);
+  const P1=[X(0),Y(d.clear)], P2=[X(d.horizD),Y(d.rearTop)];
+  let g='';
+  // แถวถัดไป (ภาพเงา) + ระยะเว้นแถว
+  if(showGhost){
+    const a=X(-d.pitch), b=X(-d.pitch+d.horizD);
+    const ga=[X(-d.pitch),Y(d.clear)], gb=[X(-d.pitch+d.horizD),Y(d.rearTop)];
+    g+=`<g opacity="0.4">
+      <line x1="${ga[0]}" y1="${ga[1]}" x2="${gb[0]}" y2="${gb[1]}" stroke="#2563eb" stroke-width="4" stroke-dasharray="7 5"/>
+      <rect x="${a-0.25*s}" y="${Y(0)}" width="${0.5*s}" height="${emb*s}" fill="none" stroke="#94a3b8" stroke-dasharray="5 4"/>
+      <rect x="${b-0.25*s}" y="${Y(0)}" width="${0.5*s}" height="${emb*s}" fill="none" stroke="#94a3b8" stroke-dasharray="5 4"/>
+      <line x1="${a}" y1="${Y(d.clear+0.02)}" x2="${a}" y2="${Y(0)}" stroke="#64748b" stroke-width="4" stroke-dasharray="7 5"/>
+      <line x1="${b}" y1="${Y(d.rearTop)}" x2="${b}" y2="${Y(0)}" stroke="#64748b" stroke-width="4" stroke-dasharray="7 5"/>
+      <text x="${(a+b)/2}" y="${Y(d.rearTop)-14}" text-anchor="middle" font-size="11.5" fill="#64748b">แถวตารางถัดไป (ด้านทิศใต้)</text></g>`;
+    g+=dimH(a, X(0), Y(0.35), `เว้นระยะ ${fmt(d.gap)} ม. กันเงาบัง`);
+  }
+  // ฐานราก + เสา
+  for(const cx of [0,d.horizD]){
+    g+=`<rect x="${X(cx-0.25)}" y="${Y(0)}" width="${0.5*s}" height="${emb*s}" fill="#cbd5e1" stroke="#94a3b8"/>`;
+  }
+  g+=`<rect x="${X(0)-Math.max(3,0.04*s)}" y="${Y(d.clear+0.03)}" width="${Math.max(6,0.08*s)}" height="${(d.clear+0.03+emb)*s}" fill="#475569"/>
+      <rect x="${X(d.horizD)-Math.max(3,0.04*s)}" y="${Y(d.rearTop)}" width="${Math.max(6,0.08*s)}" height="${(d.rearTop+emb)*s}" fill="#475569"/>`;
+  // แกนเอียง + เสาค้ำเอียง + แผง
+  g+=`<line x1="${P1[0]}" y1="${P1[1]}" x2="${P2[0]}" y2="${P2[1]}" stroke="#334155" stroke-width="${Math.max(4,0.05*s)}"/>`;
+  g+=`<line x1="${X(0)}" y1="${Y(0.06)}" x2="${X(d.strutX)}" y2="${Y(d.strutZ-0.03)}" stroke="#b45309" stroke-width="3"/>
+      <text x="${(X(0)+X(d.strutX))/2+8}" y="${(Y(0.06)+Y(d.strutZ-0.03))/2+16}" font-size="11" fill="#b45309">เสาค้ำเอียง ${d.strut.short}</text>`;
+  const P1e=[X(-d.ovH),Y(d.clear-d.ovV)], P2e=[X(d.horizD+d.ovH),Y(d.rearTop+d.ovV)];
+  g+=`<polygon points="${P1e[0]},${P1e[1]} ${P2e[0]},${P2e[1]} ${P2e[0]+nX*th*s},${P2e[1]-nY*th*s} ${P1e[0]+nX*th*s},${P1e[1]-nY*th*s}"
+      fill="rgba(37,99,235,.18)" stroke="#2563eb" stroke-width="1.6"/>`;
+  g+=`<text x="${P2e[0]-8}" y="${P2e[1]-10}" text-anchor="end" font-size="10.5" fill="#64748b">แผงยื่นพ้นโครง ${fmt(d.ov*100,0)} ซม.</text>`;
+  // ส่วนโค้งมุมเอียง
+  const r=42, ex=X(0)+r*Math.cos(t), ey=Y(d.clear)-r*Math.sin(t);
+  g+=`<path d="M ${X(0)+r} ${Y(d.clear)} A ${r} ${r} 0 0 0 ${ex} ${ey}" fill="none" stroke="#d97706" stroke-width="1.5"/>
+      <text x="${X(0)+(r+13)*Math.cos(t/2)}" y="${Y(d.clear)-(r+13)*Math.sin(t/2)+4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#d97706">${fmt(d.tilt,0)}°</text>`;
+  // พื้น
+  g+=groundHatch(X(xMin)+4, X(xMax)-4, Y(0));
+  // ทิศ
+  const ay=Y(d.clear+0.55);
+  g+=arrowLeft(X(-0.62),ay)+`<text x="${X(-1.05)}" y="${ay+17}" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">ทิศใต้ • หน้าแผง</text>`;
+  g+=`<text x="${X(d.horizD+1.05)}" y="${ay}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">ทิศเหนือ • หลังแผง</text>`;
+  // เส้นบอกระยะ
+  g+=dimV(Y(0),Y(d.clear),X(0.42),`ยกพื้นหน้า ${fmt(d.clear)} ม.`);
+  g+=dimV(Y(0),Y(d.rearTop),X(d.horizD+0.42),`สูงหลัง ${fmt(d.rearTop)} ม.`);
+  g+=dimV(Y(0),Y(-emb),X(-0.42),`ฝังลึก ${fmt(emb)} ม.`,-1);
+  g+=dimH(X(0),X(d.horizD),Y(-(emb+0.52)),`ระยะเสาหน้า–หลัง ${fmt(d.horizD)} ม.`);
+  const footLbl=`ฐานรากคอนกรีต ${d.foot?d.foot.n:'ดูตาราง'} (ทุกจุด)`;
+  const footFits = X(0)+footLbl.length*0.62*11 <= W-6;
+  const footFs = footFits? 11 : Math.max(6, Math.min(11, (W-8)/footLbl.length/0.62));
+  g+=`<text x="${footFits? X(0):4}" y="${Y(-(emb+0.12))}" font-size="${footFs.toFixed(1)}" fill="#64748b">${footLbl}</text>`;
+  g+=`<text x="${W/2}" y="16" text-anchor="middle" font-size="11.5" fill="#1d4ed8">แผง ${d.rows} แถว • ยาวแผงรวมส่วนยื่น ${fmt(d.slopeLen+2*d.ov)} ม.</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="แบบมุมมองด้านข้าง โครงสร้างรับแผงโซลาร์เซลล์">${g}</svg>`;
+}
+
+/* ---------- แบบมุมมองบน ---------- */
+function svgTop(d){
+  const W=d.width, D=d.horizD, showGhost=d.tRows>1 && d.tables>1;
+  const s=Math.min(40, 640/(W+2.8));
+  const padL=showGhost?180:30, padT=44;
+  const H=padT+(D+(showGhost?d.pitch:0))*s+64, Wp=W*s+padL*2+80;
+  const X=x=>padL+x*s, Y=y=>padT+y*s;
+  const px=[]; for(let i=0;i<d.pp;i++) px.push(i*d.bay);
+  let g='';
+  // แถวถัดไป (ภาพเงา)
+  if(showGhost){
+    g+=`<g opacity="0.45">
+      <rect x="${X(0)}" y="${Y(d.pitch)}" width="${W*s}" height="${D*s}" fill="none" stroke="#94a3b8" stroke-dasharray="6 5"/>
+      ${px.map(x=>`<circle cx="${X(x)}" cy="${Y(d.pitch+0.10)}" r="4" fill="none" stroke="#94a3b8"/><circle cx="${X(x)}" cy="${Y(d.pitch+D-0.10)}" r="4" fill="none" stroke="#94a3b8"/>`).join('')}
+      <text x="${X(W/2)}" y="${Y(d.pitch)-6}" text-anchor="middle" font-size="11.5" fill="#64748b">ตารางแถวถัดไป (ด้านทิศใต้)</text></g>`;
+    g+=dimV(Y(D),Y(D+d.pitch),X(0)-14,`ระยะแถว ${fmt(d.pitch)} ม. กันเงา`,-1);
+  }
+  // กรอบโครง (เส้นประ) + แผงยื่นพ้นโครงหน้า–หลัง
+  g+=`<rect x="${X(0)}" y="${Y(0)}" width="${W*s}" height="${D*s}" fill="#f8fafc" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 5"/>`;
+  const pw=W/d.cols, ph=(D+2*d.ovH)/d.rows;
+  for(let r=0;r<d.rows;r++)for(let c=0;c<d.cols;c++){
+    g+=`<rect x="${X(c*pw+0.02)}" y="${Y(-d.ovH+r*ph+0.02)}" width="${(pw-0.04)*s}" height="${(ph-0.04)*s}" fill="rgba(37,99,235,.14)" stroke="#2563eb" stroke-width="1"/>`;
+  }
+  // แกนเอียง (แนวหน้า-หลัง) — เฉพาะวางนอน (วางตั้งใช้รางแนวลาดแทน)
+  if(!d.isPort) for(const x of px) g+=`<line x1="${X(x)}" y1="${Y(0.08)}" x2="${X(x)}" y2="${Y(D-0.08)}" stroke="#94a3b8" stroke-width="2"/>`;
+  // รางรอง + คานยอดเสา (วาดตามโหมดวางนอน/วางตั้ง)
+  if(d.isPort){
+    if(d.isA){
+      // แบบ A: คานเอียงจากเสาสูงไปเสาต่ำ (แนวลาด) ที่แนวกึ่งกลางคู่เสา + คานขวาง 4 แนว (เส้นเข้ม)
+      for(const x of px) g+=`<line x1="${X(x)}" y1="${Y(0.08)}" x2="${X(x)}" y2="${Y(D-0.08)}" stroke="#334155" stroke-width="2.2"/>`;
+    } else {
+      for(const xr of railXs(d)) g+=`<line x1="${X(xr)}" y1="${Y(-d.ovH)}" x2="${X(xr)}" y2="${Y(D+d.ovH)}" stroke="#0ea5e9" stroke-width="1.6" stroke-dasharray="8 5"/>`;
+      for(const yc of (d.midStrut? [0.08,D/2,D-0.08] : [0.08,D-0.08]))
+        g+=`<line x1="${X(0)}" y1="${Y(yc)}" x2="${X(W)}" y2="${Y(yc)}" stroke="#334155" stroke-width="1.8"/>`;
+    }
+  } else {
+    for(const yc of clampYs(d)){
+      g+=`<line x1="${X(0)}" y1="${Y(yc)}" x2="${X(W)}" y2="${Y(yc)}" stroke="#0ea5e9" stroke-width="1.6" stroke-dasharray="8 5"/>`;
+    }
+  }
+  // คานขวาง (แบบ A/C) — เส้นทึบสีน้ำเงินเข้ม พาดตามความกว้าง
+  if(d.crossYs && d.crossYs.length){
+    for(const yc of d.crossYs) g+=`<line x1="${X(0)}" y1="${Y(yc)}" x2="${X(W)}" y2="${Y(yc)}" stroke="#0369a1" stroke-width="2.6"/>`;
+  }
+  // ท่อขอบ (เชื่อมปลายราง) — แบบ A ไม่มี
+  if(d.edge){
+    if(d.isPort){
+      for(const yy of [-d.ovH, D+d.ovH]) g+=`<line x1="${X(0)}" y1="${Y(yy)}" x2="${X(W)}" y2="${Y(yy)}" stroke="#0ea5e9" stroke-width="2.4"/>`;
+    } else {
+      for(const xx of [0, W]) g+=`<line x1="${X(xx)}" y1="${Y(-d.ovH)}" x2="${X(xx)}" y2="${Y(D+d.ovH)}" stroke="#0ea5e9" stroke-width="2.4"/>`;
+    }
+  }
+  // เสา
+  for(const x of px){
+    g+=`<circle cx="${X(x)}" cy="${Y(0.10)}" r="${Math.max(4.5,0.06*s)}" fill="#334155"/>
+        <circle cx="${X(x)}" cy="${Y(D-0.10)}" r="${Math.max(4.5,0.06*s)}" fill="#334155"/>`;
+  }
+  // ทิศ (ย่อฟอนต์/เลื่อนให้พอดีกรอบเมื่อโต๊ะแคบ)
+  const tfs=Math.max(8, Math.min(12.5, (Wp-16)/21/0.62));
+  const tHalf=21*0.62*tfs/2;
+  const tCx=Math.max(6+tHalf, Math.min(Wp-6-tHalf, X(W/2)));
+  g+=`<text x="${tCx}" y="${padT-30}" text-anchor="middle" font-size="${tfs.toFixed(1)}" font-weight="700" fill="#0f766e">▲ ทิศเหนือ (หลังแผง)</text>`;
+  g+=`<text x="${tCx}" y="${Y(D+(showGhost?d.pitch:0))+34}" text-anchor="middle" font-size="${tfs.toFixed(1)}" font-weight="700" fill="#b45309">▼ ทิศใต้ (หน้าแผงรับแดด)</text>`;
+  // เส้นบอกระยะ
+  const topLbl=`ความยาวตาราง ${fmt(W)} ม. (${d.cols} แผง${d.tables>1?' × '+d.tables+' ตาราง':''})`;
+  if(W*s<220){ // ตารางแคบ: ย่อฟอนต์ + จัดกึ่งกลางภาพเต็มไม่ให้ล้นขอบ
+    const lfs=Math.max(7, Math.min(11.5, (Wp-10)/topLbl.length/0.62));
+    g+=`<g stroke="#64748b" stroke-width="1" fill="none"><line x1="${X(0)}" y1="${padT-12}" x2="${X(W)}" y2="${padT-12}"/>
+        <line x1="${X(0)}" y1="${padT-17}" x2="${X(0)}" y2="${padT-7}"/><line x1="${X(W)}" y1="${padT-17}" x2="${X(W)}" y2="${padT-7}"/></g>
+        <text x="${Wp/2}" y="${padT-18}" text-anchor="middle" font-size="${lfs.toFixed(1)}" fill="#334155">${topLbl}</text>`;
+  } else {
+    g+=dimH(X(0),X(W),padT-12,topLbl);
+  }
+  g+=dimH(X(px[0]),X(px[1]),Y(D)+16,`ระยะเสา ${fmt(d.bay)} ม.`);
+  g+=dimV(Y(0),Y(D),X(W)+16,`ลึก ${fmt(D)} ม.`);
+  return `<svg viewBox="0 0 ${Wp} ${H}" width="${Wp}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="แบบมุมมองบน ผังการวางแผงและเสา">${g}</svg>`;
+}
+
+/* ---------- แบบมุมมองหน้า (มองจากทิศใต้) ---------- */
+function svgFront(d){
+  const W=d.width, Hr=d.rearTop+0.1, Hf=d.clear+0.1;
+  const s=Math.min(40, 640/(W+2.6));
+  const padL=30, padT=34, gy=padT+Hr*s+10;
+  const H=gy+72, Wp=W*s+padL*2+80;
+  const X=x=>padL+x*s, Y=y=>gy-y*s;
+  const px=[]; for(let i=0;i<d.pp;i++) px.push(i*d.bay);
+  let g='';
+  // มองจากทิศใต้: เสาหน้า (ใกล้สุด) วาดทึบ • เสาหลัง (ไกลกว่า สูงกว่า) วาดเส้นประ
+  for(const x of px){
+    g+=`<line x1="${X(x)}" y1="${Y(Hr)}" x2="${X(x)}" y2="${Y(0)}" stroke="#94a3b8" stroke-width="5" stroke-dasharray="6 4"/>
+        <line x1="${X(x)}" y1="${Y(Hf)}" x2="${X(x)}" y2="${Y(0)}" stroke="#475569" stroke-width="7"/>`;
+  }
+  // รางรอง/คานยอดเสา — ระดับความสูงตามโหมด
+  const railHs = d.isA? []
+    : d.isPort? (d.midStrut? [d.clear,(d.clear+d.rearTop)/2,d.rearTop] : [d.clear,d.rearTop])
+                         : clampYs(d).map(yc=>Math.min(d.clear+yc*Math.tan(d.tiltR),Hr));
+  for(const h of railHs){
+    g+=`<line x1="${X(0)}" y1="${Y(h)}" x2="${X(W)}" y2="${Y(h)}" stroke="#0ea5e9" stroke-width="2.5"/>`;
+  }
+  // คานขวาง (แบบ A/C)
+  if(d.crossYs && d.crossYs.length) for(const yc of d.crossYs){
+    const h=d.clear+yc*Math.tan(d.tiltR);
+    g+=`<line x1="${X(0)}" y1="${Y(h)}" x2="${X(W)}" y2="${Y(h)}" stroke="#0369a1" stroke-width="2"/>`;
+  }
+  g+=groundHatch(Math.max(4,X(0)-10),Math.min(Wp-4,X(W)+10),Y(0));
+  const cap1='มองจากด้านหน้า (ทิศใต้)';
+  const cap2='เสาหน้า (ทึบ) • เสาหลัง (เส้นประ)';
+  const cfs=Math.max(7, Math.min(12, (Wp-16)/Math.max(cap1.length,cap2.length)/0.62));
+  const cHalf=Math.max(cap1.length,cap2.length)*0.62*cfs/2;
+  const cCx=Math.max(6+cHalf, Math.min(Wp-6-cHalf, X(W/2)));
+  g+=`<text x="${cCx}" y="${gy+38}" text-anchor="middle" font-size="${cfs.toFixed(1)}" font-weight="700" fill="#0f766e">${cap1}</text>`;
+  g+=`<text x="${cCx}" y="${gy+38+cfs+3}" text-anchor="middle" font-size="${cfs.toFixed(1)}" font-weight="700" fill="#0f766e">${cap2}</text>`;
+  const flLbl=`ความยาวตาราง ${fmt(W)} ม.`;
+  if(W*s<220){
+    const lfs=Math.max(7, Math.min(11.5, (Wp-10)/flLbl.length/0.62));
+    g+=`<g stroke="#64748b" stroke-width="1" fill="none"><line x1="${X(0)}" y1="${padT-10}" x2="${X(W)}" y2="${padT-10}"/>
+        <line x1="${X(0)}" y1="${padT-15}" x2="${X(0)}" y2="${padT-5}"/><line x1="${X(W)}" y1="${padT-15}" x2="${X(W)}" y2="${padT-5}"/></g>
+        <text x="${Wp/2}" y="${padT-16}" text-anchor="middle" font-size="${lfs.toFixed(1)}" fill="#334155">${flLbl}</text>`;
+  } else g+=dimH(X(0),X(W),padT-10,flLbl);
+  g+=dimH(X(px[0]),X(px[1]),Y(0)+18,`ระยะเสา ${fmt(d.bay)} ม.`);
+  g+=dimV(Y(0),Y(Hr),X(W)+16,`สูง ${fmt(Hr)} ม.`);
+  return `<svg viewBox="0 0 ${Wp} ${H}" width="${Wp}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="แบบมุมมองหน้า โครงสร้างรับแผงโซลาร์เซลล์">${g}</svg>`;
+}
+
+/* ---------- ภาพรวม 3 มิติ v2: โครงล้วน / พร้อมแผง ---------- */
+function svgIso3d(d, withPanels, uidExtra){
+  const W=d.width, D=d.horizD, tanT=Math.tan(d.tiltR);
+  const cA=0.866, cB=0.5;
+  const yT=-d.ovH, yB=D+d.ovH, zT=d.rearTop+d.ovV, zB=d.clear-d.ovV;
+  // ขอบเขตภาพรวมทุกชิ้น: เสา+ฐานราก (x -0.35..W+0.35), แผงยื่นหน้า–หลัง (yT..yB), ยอดสูงสุด zT
+  const s=Math.min(40, 850/((W+D+2*d.ovH+1.4)*cA));
+  const minU=(-0.35+yT-0.35)*cA*s, maxU=(W+0.35+yB+0.35)*cA*s;
+  const minV=(-0.35-yB-0.35)*cB*s-(zT+0.25)*s;
+  const maxV=(W+0.35-yT+0.35)*cB*s+0.6*s;
+  const Wp=30+(maxU-minU)+30, H=52+(maxV-minV)+42;
+  const P=(x,y,z)=>[30+((x+y)*cA*s-minU), 52+((x-y)*cB*s-(z||0)*s-minV)];
+  const pt=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const xi=[]; for(let i=0;i<d.pp;i++) xi.push(i*d.bay);
+  const Hr=d.rearTop-0.05, Hf=d.clear-0.05;
+  const ys=clampYs(d);
+  const strutEndY = (d.strutEndY!==undefined)? d.strutEndY : (d.midStrut? D/2 : D-0.08);
+  const uid=(withPanels?'p':'f')+(uidExtra||'');
+  let g=`<defs><linearGradient id="bg${uid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9eef5"/></linearGradient>
+      <linearGradient id="pan${uid}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b5fc0"/><stop offset="1" stop-color="#142f6b"/></linearGradient></defs>
+      <rect x="0" y="0" width="${Wp}" height="${H}" fill="url(#bg${uid})" rx="12"/>`;
+  // เงาพื้นรวมส่วนยื่นแผง
+  g+=`<polygon points="${pt([P(-0.2,yT-0.2,0),P(W+0.2,yT-0.2,0),P(W+0.2,yB+0.2,0),P(-0.2,yB+0.2,0)])}" fill="#d7dfe9"/>`;
+  // ก้อนฐานรากคอนกรีต 3 มิติ
+  const block=(x,yj)=>{
+    const w=0.28;
+    g+=`<polygon points="${pt([P(x-w,yj-w,0.5),P(x+w,yj-w,0.5),P(x+w,yj+w,0.5),P(x-w,yj+w,0.5)])}" fill="#eaeff5" stroke="#a9b9cb" stroke-width="0.8"/>
+    <polygon points="${pt([P(x-w,yj-w,0.5),P(x+w,yj-w,0.5),P(x+w,yj-w,0),P(x-w,yj-w,0)])}" fill="#c2cedd" stroke="#a9b9cb" stroke-width="0.8"/>
+    <polygon points="${pt([P(x+w,yj-w,0.5),P(x+w,yj+w,0.5),P(x+w,yj+w,0),P(x+w,yj-w,0)])}" fill="#a7b8ca" stroke="#a9b9cb" stroke-width="0.8"/>`;
+  };
+  // เสากล่อง (2 ด้านที่มองเห็น)
+  const post=(x,yj,z0,z1)=>{
+    const w=0.055;
+    g+=`<polygon points="${pt([P(x-w,yj-w,z1),P(x+w,yj-w,z1),P(x+w,yj-w,z0),P(x-w,yj-w,z0)])}" fill="#5f7086"/>
+        <polygon points="${pt([P(x+w,yj-w,z1),P(x+w,yj+w,z1),P(x+w,yj+w,z0),P(x+w,yj-w,z0)])}" fill="#3c4c5f"/>`;
+  };
+  // คานแนวขวาง (ตามแกน x): ด้านหน้า + ด้านบน + หัวคาน
+  const beamX=(x1,x2,yj,z,w=0.06)=>{
+    g+=`<polygon points="${pt([P(x1,yj-w,z+w),P(x2,yj-w,z+w),P(x2,yj-w,z-w),P(x1,yj-w,z-w)])}" fill="#5f7086"/>
+        <polygon points="${pt([P(x1,yj-w,z+w),P(x2,yj-w,z+w),P(x2,yj+w,z+w),P(x1,yj+w,z+w)])}" fill="#8ba0b5"/>
+        <polygon points="${pt([P(x2,yj-w,z+w),P(x2,yj+w,z+w),P(x2,yj+w,z-w),P(x2,yj-w,z-w)])}" fill="#3c4c5f"/>`;
+  };
+  // ราง/คานแนวลาด (ตามแกน y เอียงขึ้น)
+  const beamY=(xr,y1,y2,z1,z2,w=0.055)=>{
+    g+=`<polygon points="${pt([P(xr-w,y1,z1+w),P(xr+w,y1,z1+w),P(xr+w,y2,z2+w),P(xr-w,y2,z2+w)])}" fill="#8ba0b5"/>
+        <polygon points="${pt([P(xr+w,y1,z1+w),P(xr+w,y2,z2+w),P(xr+w,y2,z2-w),P(xr+w,y1,z1-w)])}" fill="#4e5f72"/>`;
+  };
+  // เสาค้ำเอียง (เส้นหนา 2 ชั้นให้ดูเป็นเหล็กกล่อง)
+  const strut=(x,y1,z1,y2,z2)=>{
+    const a=P(x,y1,z1), b=P(x,y2,z2);
+    g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#b45309" stroke-width="${Math.max(6,0.07*s)}" stroke-linecap="round"/>
+        <line x1="${a[0]-1.5}" y1="${a[1]-1.5}" x2="${b[0]-1.5}" y2="${b[1]-1.5}" stroke="#e8901c" stroke-width="${Math.max(2,0.022*s)}" stroke-linecap="round"/>`;
+  };
+  // ===== ประกอบภาพ =====
+  for(const x of xi) for(const yj of [0.08,D-0.08]) block(x,yj);
+  for(const x of xi) post(x,D-0.08,0,Hr);                       // เสาหลัง
+  if(!d.isPort){                                                // แกนเอียงตามลาด
+    for(const x of xi) beamY(x, 0.03, D-0.03, Hf-0.02, Hr);
+  } else if(d.isA){                                             // แบบ A: คานเอียงจากเสาสูงไปเสาต่ำ 1 ตัวต่อคู่เสา
+    for(const x of xi) beamY(x, 0.08, D-0.08, d.clear, d.rearTop, 0.06);
+  } else {                                                      // คานยอดเสาขวาง — หน้า/กลาง/หลัง ตามตำแหน่งจริงในแนวลึก
+    const capYs = d.midStrut? [[0.08,d.clear,0.06],[D/2,(d.clear+d.rearTop)/2,0.045],[D-0.08,d.rearTop,0.06]]
+                             : [[0.08,d.clear,0.06],[D-0.08,d.rearTop,0.06]];
+    for(const [yj,hz,wcap] of capYs) beamX(0,W,yj,hz,wcap);
+  }
+  if(!d.isPort){                                                // รางขวางช่วงเสา
+    for(const yc of ys){ const zc=d.clear+yc*tanT-0.04; beamX(0,W,yc,zc,0.045); }
+  } else if(!d.isA){                                            // รางแนวลาดยาวถึงขอบแผง
+    for(const xr of railXs(d)) beamY(xr, yT, yB, zB-0.02, zT-0.02);
+  }
+  // คานขวาง (แบบ A/C) — พาดตามความกว้าง ที่ ~35% ของแต่ละแถว (วางบนราง)
+  if(d.crossYs && d.crossYs.length){
+    for(const yc of d.crossYs){ const zc=d.clear+yc*tanT; beamX(0,W,yc,zc,0.045); }
+  }
+  for(const x of xi) strut(x, 0.08, 0.06, strutEndY, d.strutZ-0.03);  // เสาค้ำเอียง
+  for(const x of xi) post(x,0.08,0,Hf);                         // เสาหน้า
+  // แผงโซลาร์เซลล์ (เฉพาะภาพติดแผง) — ทึบ มีเซลล์และขอบรอบโมดูล
+  if(withPanels){
+    const pw=W/d.cols, ph=(yB-yT)/d.rows;
+    for(let r=0;r<d.rows;r++)for(let c=0;c<d.cols;c++){
+      const y1=yT+r*ph, y2=yT+(r+1)*ph;
+      const z1=d.clear-d.ovV+(y1-yT)*tanT, z2=d.clear-d.ovV+(y2-yT)*tanT;
+      g+=`<polygon points="${pt([P(c*pw,y1,z1),P((c+1)*pw,y1,z1),P((c+1)*pw,y2,z2),P(c*pw,y2,z2)])}" fill="url(#pan${uid})" stroke="#dbeafe" stroke-width="1.4"/>`;
+      for(let k=1;k<6;k++){
+        const yy=y1+(y2-y1)*k/6, zz=d.clear-d.ovV+(yy-yT)*tanT;
+        g+=`<line x1="${P(c*pw,yy,zz)[0]}" y1="${P(c*pw,yy,zz)[1]}" x2="${P((c+1)*pw,yy,zz)[0]}" y2="${P((c+1)*pw,yy,zz)[1]}" stroke="#4c86e8" stroke-width="0.7" opacity="0.65"/>`;
+      }
+      for(let k=1;k<4;k++){
+        const xx=c*pw+k*pw/4;
+        g+=`<line x1="${P(xx,y1,z1)[0]}" y1="${P(xx,y1,z1)[1]}" x2="${P(xx,y2,z2)[0]}" y2="${P(xx,y2,z2)[1]}" stroke="#4c86e8" stroke-width="0.7" opacity="0.65"/>`;
+      }
+    }
+    // ขอบหนาแผงด้านหลัง (ทิศเหนือ) — อยู่ที่ความสูงด้านหลัง zT
+    g+=`<polygon points="${pt([P(0,yB,zT),P(W,yB,zT),P(W,yB,zT-0.05),P(0,yB,zT-0.05)])}" fill="#0e2a63"/>`;
+  }
+  // ท่อขอบ (เชื่อมปลายราง): วางตั้ง = ขอบหน้า–หลัง / วางนอน = ขอบซ้าย–ขวา — แบบ A ไม่มี
+  if(d.edge){
+    if(d.isPort){
+      beamX(0, W, yT, zB, 0.045);
+      beamX(0, W, yB, zT, 0.045);
+    } else {
+      beamY(0, yT, yB, zB, zT, 0.045);
+      beamY(W, yT, yB, zB, zT, 0.045);
+    }
+  }
+  // เลขกำกับ
+  const badge=(n,a)=>`<circle cx="${a[0]}" cy="${a[1]}" r="11" fill="#fffbe6" stroke="#d97706" stroke-width="2.2"/>
+    <text x="${a[0]}" y="${a[1]+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">${n}</text>`;
+  const rafX = xi[Math.min(d.pp-1, Math.max(0, Math.round(0.6*(d.pp-1))))];
+  const railXC = Math.round(0.85*d.cols)/d.cols*W;
+  if(withPanels){
+    g+=badge(1,P(0.45*W,0.5*D,d.clear+0.5*D*tanT+0.08));
+    g+=badge(4,P(xi[1],0.08,-0.3));
+  } else {
+    g+=badge(2,P(xi[1],D-0.08,1.0));
+    g+=badge(3,P(xi[1],strutEndY*0.6,d.strutZ*0.55));
+    g+=badge(4,P(xi[1],0.08,-0.3));
+    g+=badge(5, d.isA? P(xi[Math.min(1,xi.length-1)], D*0.72, d.clear+D*0.72*tanT+0.03)
+              : (d.isPort? P(0.6*W,D-0.08,d.rearTop-0.03) : P(rafX,D-0.03,Hr)));
+    if(d.lines>0) g+=badge(6, d.isPort? P(railXC,D*0.45,d.clear+D*0.45*tanT-0.02) : P(0.85*W,ys[0],d.clear+ys[0]*tanT-0.04));
+    if(d.edge) g+=badge(7, d.isPort? P(W*0.72,yB,zT+0.02) : P(W,(yT+yB)/2,(zB+zT)/2));
+    if(d.crossYs && d.crossYs.length) g+=badge(8, P(W*0.3, d.crossYs[0], d.clear+d.crossYs[0]*tanT+0.03));
+  }
+  g+=`<text x="${Wp/2}" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">⬈ ทิศเหนือ (หลังแผง)</text>`;
+  g+=`<text x="${Wp/2}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">⬋ ทิศใต้ (หน้าแผงรับแดด)</text>`;
+  return `<svg viewBox="0 0 ${Wp} ${H}" width="${Wp}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${withPanels?'ภาพรวมโครงสร้าง 3 มิติ (ติดแผงแล้ว)':'ภาพรวมโครงสร้าง 3 มิติ (โครงล้วน)'}">${g}</svg>`;
+}
+
+/* ---------- เข็มทิศประกอบการ์ดทิศทาง ---------- */
+function svgCompass(){
+  return `<svg class="compass" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="เข็มทิศ หน้าแผงหันทิศใต้ หลังแผงทิศเหนือ">
+  <circle cx="70" cy="70" r="58" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <circle cx="70" cy="70" r="4" fill="#334155"/>
+  <polygon points="70,20 79,70 70,62 61,70" fill="#dc2626"/>
+  <polygon points="70,120 79,70 70,78 61,70" fill="#475569"/>
+  <text x="70" y="14" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626">N เหนือ (หลังแผง)</text>
+  <text x="70" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">S ใต้ (หน้าแผง)</text>
+  <text x="20" y="74" text-anchor="middle" font-size="9.5" fill="#64748b">ตะวันออก</text>
+  <text x="120" y="74" text-anchor="middle" font-size="9.5" fill="#64748b">ตะวันตก</text>
+</svg>`;
+}
+
+/* ---------- คำนวณหลัก ---------- */
+function readNum(id,def,min,max){
+  let v=parseFloat($(id).value); if(!isFinite(v)) v=def;
+  return Math.min(max,Math.max(min,v));
+}
+function calc(opt){
+  const pLen=readNum('iLen',2278,300,2600)/1000;   // ม.
+  const pWid=readNum('iWid',1134,300,1600)/1000;
+  const pKg=readNum('iKg',27,5,45);
+  const watt=readNum('iWatt',550,50,800);
+  const cols=Math.round(readNum('iCols',10,1,40));
+  const rows=Math.round(readNum('iRows',2,1,3));
+  const tables=Math.round(readNum('iTables',1,1,200));
+  const tRows=Math.round(readNum('iTRows',1,1,6));
+  const tilt=readNum('iTilt',15,5,30), tiltR=tilt*Math.PI/180;
+  const clear=readNum('iClear',1.2,0.4,3);
+  const V=readNum('iWind',26,20,35);
+  const railsys=(opt&&opt.railsys)||$('iRailsys').value;
+  let orient=$('iOrient').value;
+  if(railsys==='B') orient='land';               // แบบ B ใช้ระบบวางนอน (รางขวาง)
+
+  const colW = orient==='land'? pLen : pWid;   // ความยาว 1 ช่องตามแนวนอน
+  const rowH = orient==='land'? pWid : pLen;   // ระยะการซ้อนแถวตามแนวลาด
+  const width = cols*colW + (cols-1)*0.02;
+  const slopeLen = rows*rowH + (rows-1)*0.02;
+  const horizD = slopeLen*Math.cos(tiltR);
+  const rise = slopeLen*Math.sin(tiltR);
+  const rearTop = clear + rise;
+  const area1 = pLen*pWid;
+  const dDead = (pKg/area1)*9.81/1000 + 0.15;  // น้ำหนักแผง + โครงเหล็กเผื่อ (kPa)
+  const qz = 0.613*V*V/1000;                   // kPa
+  const pUp = qz*1.3*1.3;                      // แรงดึง/ดูดลม (เผื่อ 1.3 × สัมประสิทธิ์ 1.3)
+  const pDrag = qz*1.3;                        // แรงผลักลมแนวราบ
+  const ov = 0.5;                              // แผงยื่นพ้นโครงหน้า–หลัง 50 ซม.
+  const ovH = ov*Math.cos(tiltR), ovV = ov*Math.sin(tiltR);
+  // แบบ A: คานเอียง 1 ตัวต่อคู่เสา (เสาสูง→เสาต่ำ) + คานขวาง 4 แนว (2 ปลาย + 2 กลาง 1/3–2/3) บนคานเอียง — ไม่มีคานยอด/ราง/ท่อขอบ
+  const isA = railsys==='A' && orient==='port';
+  const crossY1 = 0.08 + (horizD-0.16)/3;
+  const crossY2 = 0.08 + 2*(horizD-0.16)/3;
+
+  // เลือกระยะเสาที่กว้างสุดที่ทุกชิ้นผ่าน แล้วเพิ่มจำนวนเสาเผื่อความแข็งแรง (+50% ค่าเริ่มต้น)
+  const bayMax=$('iBay').value==='auto'?6.0:parseFloat($('iBay').value);
+  const bays=[6.0,5.4,5.0,4.5,4.0,3.5,3.0,2.5,2.0,1.7].filter(b=>b<=bayMax+1e-9);
+  const tryBay=(ab)=>{
+    const pp=Math.max(2,Math.ceil(width/ab-1e-9)+1);
+    const abx=width/(pp-1);
+    const A=abx*horizD;
+    const isPort = orient==='port';
+    // วางนอน: รางขวางช่วงเสา (span=ระยะเสา) | วางตั้ง: รางวิ่งตามแนวลาดยึดขอบยาวแผง (span=ความลึก)
+    const midStrut = !isA && slopeLen > 3.4;      // แบบ A ไม่มีคานยอดกลาง
+    let pu, ra, railTrib=0, railSpan=abx;
+    if(isA){
+      // แบบ A: คานเอียง (เสาสูง→เสาต่ำ) 1 ตัวต่อคู่เสา + คานขวาง 4 แนวบนคาน
+      const spanR=Math.max(crossY2-0.08, (horizD-0.08)-crossY2);   // ช่วงคานเอียง (รองรับที่หัวเสา + เสาค้ำ)
+      const Mmem=1.1*Math.max(pUp,dDead)*abx*spanR*spanR/8;
+      ra=pick(CAT.rafter,Mmem*1.5); if(!ra) return null;
+      const tribC=(horizD-0.14)/3, wC=Math.max(pUp,dDead)*tribC;
+      const Mc=wC*abx*abx/8;
+      pu=pickPurlin(CAT.purlin, Mc*1.5, wC, abx*1000); if(!pu) return null;
+      railTrib=tribC; railSpan=abx;
+    } else {
+      railTrib = isPort? width/cols : rowH/2;
+      railSpan = isPort? (midStrut? Math.max(slopeLen/2,1.5) : slopeLen) : abx;
+      const Mpu=pUp*railTrib*railSpan*railSpan/8;
+      const Mpd=dDead*railTrib*railSpan*railSpan/8;   // น้ำหนักแผง+โครงกดลงราง
+      pu=pickPurlin(CAT.purlin,Math.max(Mpu,Mpd)*1.5,Math.max(pUp,dDead)*railTrib,railSpan*1000); if(!pu) return null;
+      // แกนเอียง (วางนอน) หรือ คานยอดเสารับปลายราง (วางตั้ง)
+      const memSpan = isPort? abx : (midStrut? Math.max(slopeLen/2,1.5) : slopeLen);
+      const memTrib = isPort? railSpan/2 : abx;
+      const Mmem=1.1*Math.max(pUp,dDead)*memTrib*memSpan*memSpan/8;
+      ra=pick(CAT.rafter,Mmem*1.5); if(!ra) return null;
+    }
+    const hAvg=(clear+rearTop)/2+0.05;
+    const Mb=(pDrag*A/2)*hAvg;
+    const Npost=dDead*A/2;                          // แรงอัดในเสาจากน้ำหนักแผง+โครง (kN)
+    // โครงสามเหลี่ยม (เสา+แกนเอียง+เสาค้ำ) รับลมเป็นแรงอัด เสาโมเมนต์เหลือ ~ครึ่งเดียว
+    const po=pickPost(CAT.post,Mb*0.5*0.975,Npost); if(!po) return null;
+    // เสาค้ำเอียง: แรงอัดจากแรงผลักลม เช็คยาวโค้งงาน (Euler)
+    // แบบ A: เสาค้ำไต่ขึ้นไปเกาะคานขวางแนวที่ 2 (2/3 ของแนวลาด)
+    const strutX = isA? crossY2 : (midStrut? horizD/2 : horizD);
+    const strutZ = isA? clear+crossY2*Math.tan(tiltR) : (midStrut? clear+(horizD/2)*Math.tan(tiltR) : rearTop);
+    const Ls=Math.hypot(strutX,strutZ), sinA=Math.max(0.45,strutZ/Ls);
+    const Ns=pDrag*A/sinA*1.5;
+    const st=STRUTS.find(sc=>{
+      const lam=Ls*1000/Math.sqrt(sc.Iw/sc.A);
+      const Fe=Math.PI*Math.PI*200000/(lam*lam);
+      return sc.A*Fe/1.9/1000>=Ns;
+    });
+    if(!st) return null;
+    const U=Math.max(0.15,(pUp-dDead))*A/2;
+    const fo=FOOT.find(f=>f.eff>=U*1.5)||null;
+    return {bay:abx,pp,purlin:pu,rafter:ra,post:po,strut:st,midStrut,strutX,strutZ,Ls,foot:fo,U,A,Npost,
+         strutEndY: isA? crossY2 : (midStrut? horizD/2 : horizD-0.08),
+         lines: isPort? (isA? 0 : cols+1) : rows*2,
+         isPort, railTrib, railSpan, railLen: isPort? slopeLen+2*ov : width};
+  };
+  let acc=null, forced=false;
+  for(const bay of bays){ const t=tryBay(Math.min(bay,width)); if(t){acc=t; break;} }
+  if(!acc){
+    forced=true;
+    acc=tryBay(Math.min(1.7,width))||null;
+  }
+  if(!acc){ // ทางเลือกสุดท้าย: ใหญ่สุดทุกชิ้น แม้เช็คไม่ผ่าน
+    forced=true;
+    const pp=Math.max(2,Math.ceil(width/1.7-1e-9)+1);
+    const abx=width/(pp-1);
+    const A=abx*horizD;
+    acc={bay:abx,pp,purlin:CAT.purlin[2],rafter:CAT.rafter[2],post:CAT.post[2],
+         strut:STRUTS[2],midStrut:false,strutX:horizD,strutZ:rearTop,Ls:Math.hypot(horizD,rearTop),
+         foot:FOOT[1],U:Math.max(0.15,(pUp-dDead))*A/2,A,Npost:dDead*A/2,strutEndY:horizD-0.08,
+         lines: orient==='land'? rows*2 : (isA? 0 : cols+1),
+         isPort: orient==='port', railTrib: orient==='port'? width/cols : rowH/2,
+         railSpan: orient==='port'? slopeLen : abx, railLen: orient==='port'? slopeLen+2*ov : width};
+  }
+  // จำนวนคู่เสาที่คำนวณได้ (ก่อนเผื่อ) — ใช้แสดงให้เห็นว่าเสาคิดจากน้ำหนักแผง+แรงลมจริง
+  const ppCalc=acc.pp;
+  // เพิ่มจำนวนเสาเผื่อความแข็งแรงตามที่ผู้ใช้เลือก (+50% ค่าเริ่มต้น)
+  // แต่ระยะเสาต้องไม่ถี่กว่า 2.0 ม. — โครงเล็ก (เช่น 4 แผง) จะได้ไม่ถูกใส่เสาเกินจำเป็น
+  const MIN_BAY=2.0;
+  const boost=Math.max(1,parseFloat($('iBoost').value)||1);
+  if(boost>1 && !forced){
+    let pp2=Math.ceil(acc.pp*boost);
+    while(pp2>acc.pp && width/(pp2-1) < MIN_BAY-1e-9) pp2--;
+    if(pp2>acc.pp){
+      const t2=tryBay(width/(pp2-1));
+      if(t2){ acc=t2; }
+      else { acc.bay=width/(pp2-1); acc.pp=pp2; }
+    }
+  }
+
+  // ---------- แนวรางรอง (วางตั้ง) + คานขวาง (แบบ A/C) ----------
+  const mkRails = ()=> railsys==='A'
+    ? (cols<=1? [0.05, width-0.05] : [0.05, width/2, width-0.05])
+    : Array.from({length: cols+1}, (_,c)=> Math.min(width-0.05, Math.max(0.05, c*width/cols)));
+  const rails = (acc.isPort && !isA)? mkRails() : [];
+  const crossYs=[];
+  if(railsys==='C' && acc.isPort){
+    for(let r=0; r<rows; r++) crossYs.push((r+0.35)*rowH*Math.cos(tiltR));   // ~35% ของแต่ละแถวแผง
+  }
+  if(isA && acc.isPort){
+    // แบบ A: คานขวาง 4 แนว — 2 ปลาย (ขอบหน้า–หลัง) + 2 กลาง ที่ 1/3 และ 2/3 ของระยะ (สมมาตร)
+    const y0=0.07, y1=horizD-0.07, sp=y1-y0;
+    crossYs.push(y0, y0+sp/3, y0+2*sp/3, y1);
+  }
+  let cross=null;
+  const crossSpan = isA? acc.bay : width/cols;
+  const crossTrib = Math.min(rowH/2, 1.5);
+  if(crossYs.length){
+    if(isA){
+      cross = acc.purlin;                       // ตรวจไว้แล้วใน tryBay (ช่วง=ระยะระหว่างคานเอียง)
+    } else {
+      const CC=[...CAT.purlin, ...CAT.rafter].filter((s,i,a)=>a.findIndex(x=>x.short===s.short)===i).sort((a,b)=>a.S-b.S);
+      const wMax=Math.max(pUp,dDead)*crossTrib;
+      const McMax=wMax*crossSpan*crossSpan/8;
+      cross = pickPurlin(CC, McMax*1.5, wMax, crossSpan*1000) || CC[CC.length-1];
+    }
+  }
+  const crossLen = width;
+
+  // ความลึกฝังฐานรากตามชนิดฐานที่เลือก (1.2 หรือ 1.5 ม.) — ใช้กับความยาวเสาและแบบภาพ
+  const embed = acc.foot? acc.foot.d : FOOT[1].d;
+  const Lf=cut(clear+0.1+embed), Lr=cut(rearTop+0.1+embed);
+  const gap=Math.max(1.5, rearTop*1.60 - horizD);
+  const pitch=horizD+gap;
+  const rafterLen=cut(slopeLen+0.25);
+  const rafterLenA=cut((horizD-0.16)/Math.cos(tiltR)+0.2);            // คานเอียงเสาสูง→เสาต่ำ (แบบ A)
+  const memberLen = isA? rafterLenA : (acc.isPort? cut(acc.bay+0.2) : rafterLen);   // คานยอดเสา (ตั้ง) / คานเอียง (นอน)
+  const memberPieces = isA? acc.pp : (acc.isPort? 2*Math.max(1,acc.pp-1) : acc.pp); // แบบ A: คู่เสาละ 1 ตัว
+  const capMid = acc.isPort && acc.midStrut? pick(CAT.purlin, 1.1*pUp*(acc.railSpan/2)*acc.bay*acc.bay/8*1.5) : null;
+  const capMidPieces = capMid? Math.max(1,acc.pp-1) : 0;
+  const strutLen=cut(acc.Ls+0.3);
+
+  // ปริมาณเหล็กต่อตาราง (กก.)
+  const kgPostF = acc.pp*Lf*acc.post.w, kgPostR = acc.pp*Lr*acc.post.w;
+  const kgPost  = kgPostF + kgPostR;
+  const kgRafMain = memberPieces*memberLen*acc.rafter.w;
+  const kgRafMid  = capMidPieces*memberLen*(capMid?capMid.w:0);
+  const kgRaf     = kgRafMain + kgRafMid;
+  const kgPur   = acc.lines*acc.railLen*acc.purlin.w;
+  const kgCross = cross? crossYs.length*crossLen*cross.w : 0;
+  const kgStrut = acc.pp*strutLen*acc.strut.w;
+  const edgeLen = acc.isPort? width : slopeLen+2*ov;                  // วางตั้ง: ขอบหน้า–หลัง / วางนอน: ขอบซ้าย–ขวา
+  const useEdge = railsys!=='A';                                       // แบบ A: ไม่มีท่อขอบ (ตัดออกตามรูป)
+  const kgEdge  = useEdge? 2*edgeLen*EDGE.w : 0;
+  const kgPlate = 2*acc.pp*2.1;
+  const kgAll   = (kgPost+kgRaf+kgPur+kgStrut+kgEdge+kgCross+kgPlate)*1.07;
+
+  const nPost=2*acc.pp;
+  const panels1=cols*rows, panelsAll=panels1*tables;
+  const concAll=nPost*tables*(acc.foot?acc.foot.v:FOOT[1].v);
+  const colsOfTables=Math.ceil(tables/tRows);
+  const rowsUsed=Math.min(tRows,tables);
+  const footArea=(width+0.6)*colsOfTables*((rowsUsed>1? pitch*(rowsUsed-1)+horizD : horizD)+2*ovH+1.2);
+
+  return {pLen,pWid,pKg,watt,cols,rows,tables,tRows,tilt,tiltR,clear,V,orient,railsys,isA,
+    colW,rowH,width,slopeLen,horizD,rise,rearTop,area1,dDead,pUp,pDrag,ov,ovH,ovV,embed,edgeLen,ppCalc,
+    boostApplied: acc.pp>ppCalc, boostSel: boost, MIN_BAY, rails, crossYs, cross, crossLen, crossSpan, edge: useEdge,
+    ...acc,forced,Lf,Lr,gap,pitch,rafterLen,memberLen,memberPieces,capMid,capMidPieces,kgRafMain,kgRafMid,strutLen,
+    kgPostF,kgPostR,kgPost,kgRaf,kgPur,kgCross,kgStrut,kgEdge,kgPlate,kgAll,nPost,panels1,panelsAll,concAll,colsOfTables,footArea};
+}
+
+/* ---------- แสดงผล ---------- */
+function render(){
+  let d;
+  try{ d=calc(); }catch(e){
+    $('results').innerHTML=`<div class="err card">เกิดข้อผิดพลาดในการคำนวณ: ${e.message}</div>`; return;
+  }
+  const tables=d.tables, nAll=d.nPost*tables;
+  const edgeName = d.isPort? 'ท่อขอบหน้า–หลัง' : 'ท่อขอบซ้าย–ขวา';
+  const warn=[];
+  if(d.forced) warn.push('โครงสร้างใหญ่/แรงลมสูงมาก — โปรแกรมใช้ขนาดเหล็กใหญ่สุดแล้ว ควรให้วิศวกรตรวจสอบและพิจารณาแบ่งเป็นหลายตารางเล็ก');
+  if(!d.foot) warn.push('แรงดึงลมสูง (ที่ตั้งริมทะเล/ตารางสูง) — ฐานรากต้องเพิ่มขนาดหรือเทฐานรวมเสา ให้วิศวกรออกแบบเฉพาะหน้า');
+  if(d.V>=28) warn.push('พื้นที่ใกล้ทะเล: ใช้สลักเกลียดสแตนเลส/เคลือบกันสนิม และทาสีกันสนิมทุกปี');
+
+  // ===== สรุปด่วน =====
+  const chips=`
+  <div class="chips">
+    <div class="chip"><div class="k">แผงทั้งหมด / กำลังผลิต</div><div class="v">${fmt0(d.panelsAll)} แผง <small>= ${fmt(d.panelsAll*d.watt/1000,1)} kW</small></div></div>
+    <div class="chip hot"><div class="k">ขนาดเสา</div><div class="v">${d.post.short}</div></div>
+    <div class="chip hot"><div class="k">จำนวนเสาทั้งหมด</div><div class="v">${fmt0(nAll)} เสา <small>(${fmt0(d.pp*tables)} คู่หน้า–หลัง)</small></div></div>
+    <div class="chip hot"><div class="k">ระยะห่างเสา</div><div class="v">${fmt(d.bay)} ม.</div></div>
+    <div class="chip"><div class="k">${d.isA?'คานเอียง (เสาสูง→เสาต่ำ)':(d.isPort?'คานยอดเสา (รับปลายราง)':'แกนเอียงรับแผง')}</div><div class="v">${d.rafter.short}</div></div>
+    <div class="chip"><div class="k">เสาค้ำเอียง (ทุกช่วง)</div><div class="v">${d.strut.short}</div></div>
+    ${d.lines>0?`<div class="chip"><div class="k">รางรองยึดแผง</div><div class="v">${d.purlin.short}</div></div>`:''}
+    ${d.cross?`<div class="chip"><div class="k">${d.isA?'คานขวาง (บนคานเอียง)':'คานขวาง (แบบ '+d.railsys+')'}</div><div class="v">${d.cross.short}</div></div>`:''}
+    <div class="chip"><div class="k">ฐานรากคอนกรีต</div><div class="v">${d.foot?d.foot.n:'ออกแบบโดยวิศวกร'} <small>${fmt(d.concAll,1)} ลบ.ม.</small></div></div>
+    <div class="chip"><div class="k">เหล็กรวมโดยประมาณ</div><div class="v">${fmt0(d.kgAll*tables)} กก. <small>≈ ${fmt(d.kgAll*tables/d.panelsAll,0)} กก./แผง</small></div></div>
+  </div>`;
+
+  // ===== สเปคสำหรับช่าง =====
+  const spec=`
+  <table>
+    <tr><th>ชิ้นส่วน</th><th>ขนาด/ชนิดที่ใช้</th><th class="num">จำนวนต่อตาราง</th><th>วางอย่างไร</th></tr>
+    <tr><td><b>เสาหน้า</b></td><td>${d.post.n} — ตัดยาว ${fmt(d.Lf)} ม.</td><td class="num">${d.pp} เสา</td><td>ฝังในฐานรากลึก ${fmt(d.embed)} ม. ด้านทิศใต้ ให้ยอดเสาสูง ${fmt(d.clear+0.1)} ม.จากพื้น</td></tr>
+    <tr><td><b>เสาหลัง</b></td><td>${d.post.n} — ตัดยาว ${fmt(d.Lr)} ม.</td><td class="num">${d.pp} เสา</td><td>ด้านทิศเหนือ ยอดเสาสูง ${fmt(d.rearTop+0.1)} ม. (สูงกว่าเสาหน้า = ทำมุมเอียง)</td></tr>
+    <tr><td><b>${d.isA?'คานเอียง (เสาสูง→เสาต่ำ)':(d.isPort?'คานยอดเสา (คานรับปลายราง)':'แกนเอียง (คานรับแผง)')}</b></td><td>${d.rafter.n}</td><td class="num">${d.memberPieces} ท่อน (ยาว ${fmt(d.memberLen)} ม.)</td><td>${d.isA?`วางบนหัวเสาทั้งสอง — <b>คู่เสาละ 1 ตัว</b> จากเสาหลัง(สูง)ลงมาหัวเสาหน้า(ต่ำ) ทำมุม ${fmt(d.tilt,0)}° รับคานขวาง 4 แนว${d.midStrut?` • คานยอดกลางใช้ ${d.capMid.short}`:''}`:d.isPort?`คานขวางบนยอดเสา หน้า+หลัง ช่วงละ ${fmt(d.bay)} ม. รับปลายรางแนวลาด${d.midStrut&&d.capMid?` • คานยอดกลางใช้ ${d.capMid.short} (รับแรงครึ่งเดียว)`:''}`:`พาดเชื่อมเสาหน้า–เสาหลัง ทำมุม ${fmt(d.tilt,0)}° ยาวลาด ${fmt(d.slopeLen)} ม.`}</td></tr>
+    ${d.lines>0?`<tr><td><b>รางรองยึดแผง</b></td><td>${d.purlin.n}</td><td class="num">${d.lines} แนว (ยาว ${fmt(d.railLen)} ม.)</td><td>${d.isPort?`รางวิ่งตามแนวลาด ยึดขอบยาวแผง${d.railsys==='A'?' 3 แนว':'ทุกต้น'} ยาวรวมส่วนยื่นพ้นโครง ${fmt(d.ov*100,0)} ซม. หน้า–หลัง ต่อรางบนคานยอดทุกช่วง`:`วางคู่ขนานกันตามยาวตาราง ${d.lines} แนว ให้คลิปแผงยึดขอบยาวแผงได้พอดี`}</td></tr>`:''}
+    ${d.cross?`<tr><td><b>${d.isA?'คานขวาง (พาดบนคานเอียง)':'คานขวาง (แบบ '+d.railsys+')'}</b></td><td>${d.cross.n}</td><td class="num">${d.crossYs.length} แนว (ยาว ${fmt(d.crossLen)} ม.)</td><td>${d.railsys==='A'?`พาดขวางความกว้าง <b>บนคานเอียงทั้ง ${d.pp} ตัว</b> ที่ 2 แนวปลาย + 2 แนวกลาง (1/3 และ 2/3 ของแนวลาด — ${d.crossYs.map(y=>fmt(y,2)).join(', ')} ม.) วางแผงยึดกับคานขวางได้เลย ช่วงระหว่างคานเอียง ${fmt(d.crossSpan)} ม.`:`พาดขวางความกว้างที่ ~35% ของแต่ละแถวแผง (${d.crossYs.map(y=>fmt(y,2)).join(', ')} ม.) วางพาดบนรางแนวลาดทุกแนว — ช่วง ${fmt(d.crossSpan)} ม.`}</td></tr>`:''}
+    <tr><td><b>เสาค้ำเอียง</b></td><td>${d.strut.n} — ตัดยาว ${fmt(d.strutLen)} ม.</td><td class="num">${d.pp} ท่อน</td><td>${d.isA?`เชื่อมจากโคนเสาหน้าขึ้นไปยันคานเอียง ที่แนว 2/3 ของแนวลาด — ทำเป็นโครงสามเหลี่ยมทุกคู่เสา`:`เชื่อมจากโคนเสาหน้า${d.midStrut?'ถึงกึ่งกลางแกนเอียง':'ถึงยอดเสาหลัง'} ทำเป็นโครงสามเหลี่ยมทุกช่วง`} (โคนเสาหน้าเทฐานรวมโคนเสาค้ำ)</td></tr>
+    ${d.edge?`<tr><td><b>${edgeName}</b></td><td>${EDGE.n}</td><td class="num">2 ท่อน (ยาว ${fmt(d.edgeLen)} ม.)</td><td>${d.isPort?`เชื่อมปลายรางทุกแนวที่ขอบยื่นแผงหน้า–หลัง ให้ขอบแผงแน่น ไม่หย่อน`:`เชื่อมปลายรางทุกแนวที่ขอบซ้าย–ขวา (ด้านข้างของตาราง) ให้โครงตึง ไม่โคลง`}</td></tr>`:''}
+    <tr><td><b>ฐานรากคอนกรีต</b></td><td>${d.foot?d.foot.n:'ให้วิศวกรออกแบบ'}</td><td class="num">${nAll} จุด</td><td>ฝังสลักเกลียด J-bolt M16 ยาว 450 มม. 4 ตัว/จุด + แผ่นเหล็กฐาน 150×150×12 มม.</td></tr>
+    <tr><td><b>คลิปยึดแผง</b></td><td>คลิปกลาง + คลิปปลาย (อะลูมิเนียม)</td><td class="num">${fmt0(d.panels1+d.rows)} ชุด</td><td>ยึดขอบยาวแผงบนรางรอง ขันแรงบิด 12–16 N·m</td></tr>
+  </table>`;
+
+  // ===== ทิศทางการติดตั้ง =====
+  const dir=`
+  <div class="card">
+    <div class="dir">
+      ${svgCompass()}
+      <ul>
+        <li><b>หน้าแผง (ด้านเซลล์สีน้ำเงินเข้ม) ต้องหันไปทาง "ทิศใต้" เสมอ</b> — ประเทศไทยอยู่เหนือเส้นศูนย์สูตร เบี่ยงได้ ±10° ไม่กระทบผลผลิตมาก</li>
+        <li><b>มุมเอียง ${fmt(d.tilt,0)}° — เพราะประเทศไทยอยู่ละติจูด ~13–14° เหนือ</b>: มุมเอียงที่ให้พลังงานทั้งปีสูงสุด ≈ ละติจูดของพื้นที่ (ดวงอาทิตย์เที่ยงวันตกเกือบตั้งฉากกับแผงเกือบทั้งปี) จึงตั้ง ~15° — ฝนยังชะฝุ่นได้ ไม่แบนจนน้ำขัง • ถ้าเอียงชันขึ้น (25–30°) ได้ไฟหน้าหนาวเพิ่มแต่ลมต้านสูงขึ้น</li>
+        <li><b>แนวยาวของตารางวางไปทาง ตะวันออก–ตะวันตก</b> หน้าแผงเผียงลงทางใต้</li>
+        <li>ทริก: ตอนเที่ยงเงาจะสั้นที่สุดและชี้ไปทางเหนือ — ให้หน้าแผงหันสวนทางเงา หรือเปิดเข็มทิศในมือถือ</li>
+        ${d.orient==='port'&&d.rows>=2?`<li><b>วางตั้ง ${d.rows} แถว: จุดต่อขั้ว (ขั้วจ่าย) ของแผงบน–ล่างเจอกันพอดีตรงช่องกลาง</b> — ต่อสายอนุกรมสั้น เรียงสายสวย ไม่ต้องโยงข้ามแผง</li>`:''}
+        ${d.tRows>1?`<li><b>หลายแถว: เว้นระยะระหว่างแถว ${fmt(d.pitch)} ม.</b> (ช่องว่าง ${fmt(d.gap)} ม.) คิดจากเงาเช้า 9 โมงวันเหมายัน 21 ธ.ค. ไม่ให้เงาแถวหลังทับแถวหน้า</li>`:''}
+        <li>ตรวจแดดบังต้นไม้/อาคารช่วง 9:00–15:00 ด้วยแอป Sun Surveyor ก่อนเทคอนกรีต</li>
+      </ul>
+    </div>
+  </div>`;
+
+  // ===== ขั้นตอนติดตั้ง =====
+  const steps=[
+    ['เตรียมพื้นที่','เลือกจุดโล่ง แดดไม่บัง 9:00–15:00 วัดผังตารางตามแบบ ให้แนวยาวตะวันออก–ตะวันตก หน้าแผงหันทิศใต้'],
+    ['ปักหมุดผังเสา','ขึงเชือกเป็นเส้นตรงสองแถว (หน้า–หลัง) ห่างกัน '+fmt(d.horizD)+' ม. ปักหมุดจุดเสาทุก '+fmt(d.bay)+' ม. ตามแบบมุมมองบน'],
+    ['เทฐานราก','เจาะ/ขุด '+(d.foot?d.foot.n:'ตามที่วิศวกรกำหนด')+' ฝัง J-bolt M16 4 ตัว ให้ตรงผังและโผล่พอยึดแผ่นฐาน เทคอนกรีตตำแน่น ทิ้งไว้ 5–7 วัน (โคนเสาหน้าเทฐานรวมโคนเสาค้ำเอียง)'],
+    ['ตั้งเสา','ยึดเสาลงแผ่นฐานด้วยน็อต M16 ใช้ระดับน้ำตรวจตั้งตรง ยอดเสาหน้า '+fmt(d.clear+0.1)+' ม. เสาหลัง '+fmt(d.rearTop+0.1)+' ม.'],
+    [d.isA?'วางคานเอียง + คานขวาง':'ประกอบโครงสามเหลี่ยม', d.isA
+      ? 'วางคานเอียง ('+d.rafter.short+') พาดจากยอดเสาสูง (เสาหลัง) ลงมายอดเสาต่ำ (เสาหน้า) — <b>คู่เสาละ 1 ตัว รวม '+d.pp+' ตัว</b> • เชื่อมเสาค้ำเอียง ('+d.strut.short+') จากโคนเสาหน้าขึ้นไปยันคานเอียงที่แนว 2/3 ทุกคู่เสา • วางคานขวาง ('+d.cross.short+') '+d.crossYs.length+' แนวพาดขวางบนคานเอียงทั้ง '+d.pp+' ตัว'
+      : (d.isPort?'ติดคานยอดเสา ('+d.rafter.short+') ขวางบนยอดเสาหน้า'+(d.midStrut?'+กลาง':'')+'+หลัง':'เชื่อมแกนเอียง ('+d.rafter.short+') บนหัวเสา')+' ทำมุม '+fmt(d.tilt,0)+'° แล้วเชื่อมเสาค้ำเอียง ('+d.strut.short+') จากโคนเสาหน้าถึง'+(d.midStrut?(d.isPort?'ปลายคานยอดกลาง':'กึ่งกลางแกนเอียง'):'ยอดเสาหลัง')+' ทุกช่วงเสา'+(d.edge?' และติด'+edgeName+' ('+EDGE.short+') เชื่อมปลายรางที่ขอบยื่นแผง':'')+(d.cross?' • ติดคานขวาง ('+d.cross.short+') พาดขวางความกว้าง '+d.crossYs.length+' แนว':'')],
+    [d.isA?'ตรวจแนวคานขวาง':'วางรางรอง', d.isA
+      ? 'ตรวจระยะคานขวาง '+d.crossYs.length+' แนว ('+d.crossYs.map(y=>fmt(y,2)).join(', ')+' ม.) ให้ตรงตำแหน่ง 1/3 และ 2/3 ของแนวลาด ก่อนวางแผง (แบบ A ไม่มีรางรองแยก — ใช้คานขวางยึดแผงได้เลย)'
+      : 'ยึดรางรอง ('+d.purlin.short+') '+d.lines+' แนวให้ได้ระยะตามแบบ ตรวจผิวรางเรียบ อย่าบวม'],
+    ['ยึดแผง','วางแผงหันหน้าทิศใต้ ยึดด้วยคลิปกลาง/ปลาย ขันแรงบิด 12–16 N·m (ตามสเปคผู้ผลิตแผง) ห้ามขันแรงจนแก้วแตก'],
+    ['ดินไฟ + ทำสี','เชื่อมกราวด์ทุกโครงเข้ากับแผ่นปล่อยดินไฟ ทาสีกันสนิมจุดเชื่อมและรอยขีดข่วน ตรวจขันต่ออีกครั้งหลังใช้งาน 1 เดือน']
+  ];
+  const stepsHtml=`<div class="steps">${steps.map((s,i)=>`<div class="step"><div class="h"><span>${i+1}</span>${s[0]}</div>${s[1]}</div>`).join('')}</div>`;
+
+  // ===== ตารางวัสดุ =====
+  const bom=`
+  <table>
+    <tr><th>รายการ</th><th>สเปค</th><th class="num">จำนวน</th><th class="num">น้ำหนัก/กก.</th></tr>
+    <tr><td>เสาหน้า</td><td>${d.post.n}</td><td class="num">${d.pp*tables} เสา (ยาว ${fmt(d.Lf)} ม.)</td><td class="num">${fmt(d.kgPostF*tables,0)}</td></tr>
+    <tr><td>เสาหลัง</td><td>${d.post.n}</td><td class="num">${d.pp*tables} เสา (ยาว ${fmt(d.Lr)} ม.)</td><td class="num">${fmt(d.kgPostR*tables,0)}</td></tr>
+    <tr><td>${d.isA?'คานเอียง (เสาสูง→เสาต่ำ — คู่เสาละ 1 ตัว)':(d.isPort?'คานยอดเสา (หน้า+หลัง)':'แกนเอียงรับแผง')}</td><td>${d.rafter.n}</td><td class="num">${d.memberPieces*tables} ท่อน (ยาว ${fmt(d.memberLen)} ม.)</td><td class="num">${fmt(d.kgRafMain*tables,0)}</td></tr>
+    ${d.isPort&&d.capMid?`<tr><td>คานยอดเสา (กลาง — รับแรงครึ่งเดียว)</td><td>${d.capMid.n}</td><td class="num">${d.capMidPieces*tables} ท่อน (ยาว ${fmt(d.memberLen)} ม.)</td><td class="num">${fmt(d.kgRafMid*tables,0)}</td></tr>`:''}
+    ${d.lines>0?`<tr><td>รางรองยึดแผง${d.isPort?' (แนวลาด)':''}</td><td>${d.purlin.n}</td><td class="num">${fmt(d.lines*d.railLen*tables,1)} ม.</td><td class="num">${fmt(d.kgPur*tables,0)}</td></tr>`:''}
+    ${d.cross?`<tr><td>${d.isA?'คานขวาง (พาดบนคานเอียง 4 แนว)':'คานขวาง (แบบ '+d.railsys+' — พาดขวางความกว้าง)'}</td><td>${d.cross.n}</td><td class="num">${d.crossYs.length*tables} ท่อน (ยาว ${fmt(d.crossLen)} ม.)</td><td class="num">${fmt(d.kgCross*tables,0)}</td></tr>`:''}
+    <tr><td>เสาค้ำเอียง (โครงสามเหลี่ยมทุกช่วง)</td><td>${d.strut.n}</td><td class="num">${d.pp*tables} ท่อน (ยาว ${fmt(d.strutLen)} ม.)</td><td class="num">${fmt(d.kgStrut*tables,0)}</td></tr>
+    ${d.edge?`<tr><td>${edgeName} (เชื่อมปลายราง)</td><td>${EDGE.n}</td><td class="num">${2*tables} ท่อน (ยาว ${fmt(d.edgeLen)} ม.)</td><td class="num">${fmt(d.kgEdge*tables,0)}</td></tr>`:''}
+    <tr><td>แผ่นฐานเสา + J-bolt M16×450</td><td>แผ่นเหล็ก 150×150×12 มม. / J-bolt 4 ตัวต่อเสา</td><td class="num">${nAll} ชุด</td><td class="num">${fmt(d.kgPlate*tables,0)}</td></tr>
+    <tr><td>สลักยึด${d.isA?'คานขวาง':'ราง'} + คลิปแผง</td><td>สลักเกลียด M10×30 / คลิปกลาง-ปลายอะลูมิเนียม</td><td class="num">M10 ≈ ${fmt0(2*(d.lines>0? d.lines : d.crossYs.length)*d.pp*tables)} ตัว • คลิป ${fmt0((d.panels1+d.rows)*tables)} ชุด</td><td class="num">—</td></tr>
+    <tr><td>คอนกรีตฐานราก</td><td>${d.foot?d.foot.n:'ตามวิศวกร'} (คอนกรีตผสมเสริมเหล็กตาข่าย)</td><td class="num">${nAll} จุด</td><td class="num">${fmt(d.concAll,1)} ลบ.ม.</td></tr>
+    <tr><td>ระบบดินไฟ (กราวด์)</td><td>แผ่นปล่อยดินไฟ + ลวด 10 ตร.มม.</td><td class="num">1 ชุด/ตาราง</td><td class="num">—</td></tr>
+    <tr class="total"><td>รวมเหล็กโครงสร้าง (รวม 7% ของเสีย)</td><td>เหล็ก SS400</td><td class="num">—</td><td class="num">≈ ${fmt0(d.kgAll*tables)} กก.</td></tr>
+  </table>`;
+
+  // ===== หมายเหตุ =====
+  const note=`
+  <div class="note">
+    <b>⚠️ อ่านก่อนก่อสร้าง</b>
+    <ul>
+      ${warn.map(w=>`<li>${w}</li>`).join('')}
+      <li>โปรแกรมนี้เป็นการคำนวณเบื้องต้น: ตรวจทั้ง<b>น้ำหนักแผง+โครง</b> (${fmt(d.dDead,2)} kN/m²) และ<b>แรงลม</b> ${fmt0(d.V)} ม./ว. (โซนที่เลือก) เผื่อแรงกระชาก 1.3 และสัมประสิทธิ์แรงดัน–แรงดึงบนแผงเอียง 1.3 เหล็ก SS400 ค่ายอมโค้งงาน 0.66×250 MPa</li>
+      <li>ดินอ่อน/โคลน/ที่ดินริมน้ำ ต้องเพิ่มความลึกฐานรากหรือใช้เสาเข็ม — ให้วิศวกรตรวจหน้างาน</li>
+      <li>งานเชื่อมให้ช่างเชื่อมมาตรฐาน ยึดโครงกันสนิมด้วยการทาสีรองพื้น+สีทา 2 ชั้น</li>
+      <li>โครงที่ยาวหลายช่วง: ควรพิจารณาเพิ่มลวดฉากขวางหัว–ท้ายตารางตามดุลยพินิจช่างหน้างาน</li>
+      <li>แผงทุกใบต้องต่อกราวด์ตามคู่มือผู้ผลิต และติดตั้งโดยผู้มีความรู้งานไฟฟ้า</li>
+    </ul>
+  </div>`;
+
+  // ===== เกณฑ์การคำนวณ (น้ำหนักแผง + แรงลม) =====
+  const calcTable=`
+  <div class="card">
+  <table>
+    <tr><th>รายการ</th><th>ค่าที่ใช้</th><th>วิธีคิด</th></tr>
+    <tr><td>น้ำหนักแผงรวม</td><td>${fmt0(d.panelsAll)} แผง × ${fmt(d.pKg,0)} กก. = <b>${fmt0(d.panelsAll*d.pKg)} กก.</b> (${fmt(d.panelsAll*d.pKg*9.81/1000,1)} kN)</td><td>รวมทุกแผงในโครงการ</td></tr>
+    <tr><td>น้ำหนักแผง+โครง ต่อพื้นที่</td><td>${fmt(d.dDead,2)} kN/m²</td><td>น้ำหนักแผง ${fmt(d.dDead-0.15,2)} + โครงเหล็กเผื่อ 0.15 kN/m²</td></tr>
+    <tr><td>แรงลม V=${fmt0(d.V)} ม./ว.</td><td>ดูด ${fmt(d.pUp,2)} • ผลัก ${fmt(d.pDrag,2)} kN/m²</td><td>0.613×V²×1.3×1.3 (ดูด) • 0.613×V²×1.3 (ผลัก)</td></tr>
+    <tr><td>น้ำหนักลงเสา 1 ต้น</td><td>${fmt(d.Npost,2)} kN</td><td>น้ำหนักแผง+โครง × พื้นที่รับต่อคู่เสา (${fmt(d.bay)}×${fmt(d.horizD)} ม.) ÷ 2</td></tr>
+    <tr><td>จำนวนคู่เสาจากการคำนวณ</td><td><b>${d.ppCalc} คู่ (${d.ppCalc*2} เสา)</b> ระยะ ${fmt(d.width/(d.ppCalc-1))} ม.</td><td>ระยะเสากว้างสุดที่เหล็กทุกชิ้นยังผ่านทั้งน้ำหนักแผงและแรงลม</td></tr>
+    <tr><td>หลังเพิ่มเผื่อความแข็งแรง</td><td><b>${d.pp} คู่ (${d.pp*2} เสา)</b> ระยะ ${fmt(d.bay)} ม.</td><td>${d.boostApplied?`เพิ่มตามที่เลือก +${fmt0((d.pp/d.ppCalc-1)*100)}% โดยระยะเสาไม่ถี่กว่า ${fmt(d.MIN_BAY,1)} ม.`:(d.boostSel>1?`ถ้าเพิ่มอีก +${fmt0((d.boostSel-1)*100)}% ระยะเสาจะแคบกว่า ${fmt(d.MIN_BAY,1)} ม. → คงจำนวนเดิม (ไม่ใส่เสาเกินจำเป็น)`:'เลือกตามที่คำนวณพอดี')}</td></tr>
+  </table>
+  </div>`;
+
+  // ===== แบบภาพ =====
+  const legend=`<div class="legend">
+    <span>🟦 แผงโซลาร์เซลล์</span><span>⚫ เสาเหล็กกล่อง</span><span>▭ ฐานรากคอนกรีต</span>
+    ${d.lines>0?`<span style="color:#0ea5e9">– – รางรองยึดแผง</span>`:''}${d.cross?`<span style="color:#0369a1">▬ คานขวาง</span>`:''}${d.edge?`<span style="color:#0ea5e9">▬ ${edgeName}</span>`:''}<span>📐 เส้นบอกระยะ (เมตร)</span></div>
+  <p class="gloss">ศัพท์ช่าง: <b>เสา</b> = เหล็กกล่องตั้งลงฐานราก • <b>แกนเอียง</b> (วางนอน) = คานลาดพาดบนเสา • <b>คานยอดเสา</b> (วางตั้ง) = คานขวางบนยอดเสารับปลายราง • <b>เสาค้ำเอียง</b> = เหล็กเฉียงจากโคนเสาหน้า ทำสามเหลี่ยมกันโยน ช่วยให้เสาห่างกันได้ไกล • <b>รางรอง</b> = รางที่คลิปแผงยึดเข้า • ทุกชิ้นเป็นเหล็กกล่อง (โพรไฟล์สี่เหลี่ยม) เชื่อม/ยึดง่าย ไม่มีท่อกลม</p>`;
+
+  $('results').innerHTML=`
+  <section>
+    <h2 class="sec"><span class="n">📋</span>สรุปผลการออกแบบ</h2>
+    <p style="color:var(--sub);margin:4px 0 12px">ตารางละ ${d.panels1} แผง (${d.cols} แผง × ${d.rows} แถว, วาง${d.orient==='land'?'นอน':'ตั้ง'}) × ${d.tables} ตาราง • โครงสร้างติดพื้น หันหน้าแผงทิศใต้ มุมเอียง ${fmt(d.tilt,0)}° • พื้นที่ดินที่ใช้ประมาณ ${fmt(d.footArea,0)} ตร.ม. • รูปแบบราง: <b>${d.railsys==='base'?'เดิม (รางตามแนวลาดทุกแนว)':'แบบ '+d.railsys}</b></p>
+    ${d.railsys==='B'?`<div class="note" style="margin-bottom:10px"><b>ℹ️ แบบ B</b> — โปรแกรมสลับเป็น <b>วางนอน (ด้านยาวตามแนวกว้าง)</b> อัตโนมัติ เพื่อใช้รางขวางรับแผง (เหมือนแนวทางวางนอน) — ถ้าต้องการวางตั้งให้ใช้แบบ A หรือ C</div>`:''}
+    ${chips}
+  </section>
+
+  <section>
+    <h2 class="sec"><span class="n">🧮</span>เกณฑ์การคำนวณ (น้ำหนักแผง + แรงลม)</h2>
+    ${calcTable}
+  </section>
+
+  <section>
+    <h2 class="sec"><span class="n">🏗️</span>ภาพรวมโครงสร้าง (มุมมอง 3 มิติ)</h2>
+    <div class="card diagram"><div class="box"><div class="isoPair">
+        <div class="isoImg"><div class="isoT">🏗️ โครงสร้างล้วน — เห็นเหล็กทุกชิ้น</div>${svgIso3d(d,false)}</div>
+        <div class="isoImg"><div class="isoT">🔆 ติดแผงแล้ว</div>${svgIso3d(d,true)}</div>
+      </div></div>
+      <div class="isoLegend">
+        <span><b>①</b> แผงโซลาร์เซลล์ ${d.cols}×${d.rows} (ยื่นพ้นโครง ${fmt(d.ov*100,0)} ซม.)</span>
+        <span><b>②</b> เสา ${d.post.short}</span>
+        <span><b>③</b> เสาค้ำเอียง ${d.strut.short}</span>
+        <span><b>④</b> ฐานราก ${d.foot?d.foot.n:''}</span>
+        <span><b>⑤</b> ${d.isA?'คานเอียง (เสาสูง→เสาต่ำ)':(d.isPort?'คานยอดเสา':'แกนเอียง')} ${d.rafter.short}</span>
+        ${d.lines>0?`<span><b>⑥</b> รางรอง ${d.purlin.short}</span>`:''}
+        ${d.edge?`<span><b>⑦</b> ${edgeName} ${EDGE.short}</span>`:''}
+        ${d.cross?`<span><b>⑧</b> ${d.isA?'คานขวาง (บนคานเอียง)':'คานขวาง'} ${d.cross.short}</span>`:''}
+      </div>
+      <div class="cap">${d.isA?`โครงหนึ่งตาราง (แบบติดตั้งง่าย): เสา<b>เหล็กกล่อง</b> ${d.post.short} ${d.pp} คู่ • <b>คานเอียง</b> ${d.rafter.short} พาดจากเสาสูง(หลัง)→เสาต่ำ(หน้า) <b>คู่เสาละ 1 ตัว (${d.pp} ตัว)</b> • บนคานเอียงวาง<b>คานขวาง ${d.cross.short} ${d.crossYs.length} แนว</b> • <b>เสาค้ำเอียง</b> ${d.strut.short} ทำสามเหลี่ยมทุกคู่เสา • ทุกเสาลงฐานรากคอนกรีต`:`โครงหนึ่งตาราง (หลักการแบบตัวอย่าง): เสา<b>เหล็กกล่อง</b> ${d.post.short} จับคู่หน้า–หลัง ทุก ${fmt(d.bay)} ม. • <b>เสาค้ำเอียง</b> ${d.strut.short} ทำสามเหลี่ยมทุกช่วง ช่วยให้ยืดระยะเสาได้ไกล • ${d.isPort?`คานยอดเสา ${d.rafter.short} รับปลายรางแนวลาด`:`แกนเอียง ${d.rafter.short}`} • รางรอง ${d.purlin.short} ${d.lines} แนว${d.edge?` • ${edgeName} ${EDGE.short}`:''}${d.cross?` • คานขวาง ${d.cross.short} ${d.crossYs.length} แนว`:''} • ทุกเสาลงฐานรากคอนกรีต`}</div></div>
+  </section>
+
+  <section>
+    <h2 class="sec"><span class="n">1</span>แบบมุมมองด้านข้าง (โปรไฟล์ตะวันออก–ตะวันตก)</h2>
+    <div class="card diagram"><div class="box">${svgSide(d)}</div>
+      <div class="cap">เสาหลังสูงกว่าเสาหน้า ทำให้แผงเอียง ${fmt(d.tilt,0)}° หน้าแผงจึงหันเข้าหา<b>ทิศใต้</b> • เสาทุกต้นฝังฐานรากลึก ${fmt(d.embed)} ม.</div>${legend}</div>
+  </section>
+
+  <section>
+    <h2 class="sec"><span class="n">2</span>แบบมุมมองบน (ผังการวาง)</h2>
+    <div class="card diagram"><div class="box">${svgTop(d)}</div>
+      <div class="cap">วางแผง ${d.cols} แผงต่อแถว × ${d.rows} แถว • เสาห่างกัน ${fmt(d.bay)} ม.${d.edge?` • ${edgeName}เชื่อมปลายรางที่ขอบยื่นแผง`:''}${d.cross?` • คานขวาง ${d.crossYs.length} แนว (เส้นทึบเข้ม)`:''}</div></div>
+  </section>
+
+  <section>
+    <h2 class="sec"><span class="n">3</span>แบบมุมมองหน้า (มองจากทิศใต้)</h2>
+    <div class="card diagram"><div class="box">${svgFront(d)}</div>
+      <div class="cap">เห็นแนวรางรองยึดแผง ${d.lines} แนว${d.edge?` และ${edgeName}ที่ขอบยื่นแผง`:''}${d.cross?` • คานขวาง ${d.crossYs.length} แนว`:''}</div></div>
+  </section>
+
+  <section>
+    <h2 class="sec"><span class="n">🧭</span>ทิศทางการติดตั้ง</h2>
+    ${dir}
+  </section>
+
+  <section>
+    <h2 class="sec"><span class="n">🔧</span>สเปคสำหรับช่าง (สั่งงานได้เลย)</h2>
+    <div class="card">${spec}</div>
+  </section>
+
+  <section>
+    <h2 class="sec"><span class="n">🛠️</span>ขั้นตอนการติดตั้ง 8 ขั้น</h2>
+    ${stepsHtml}
+  </section>
+
+  <section>
+    <h2 class="sec"><span class="n">🧾</span>ตารางวัสดุทั้งโครงการ (ประมาณการ)</h2>
+    <div class="card">${bom}</div>
+  </section>
+
+  <section>${note}</section>`;
+}
+
+/* ---------- เชื่อมต่อหน้าจอ ---------- */
+document.querySelectorAll('.presets button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const [l,w,kg,watt]=b.dataset.p.split(',');
+    $('iLen').value=l; $('iWid').value=w; $('iKg').value=kg; $('iWatt').value=watt; render();
+  });
+});
+['iLen','iWid','iKg','iWatt','iCols','iRows','iTables','iTRows','iTilt','iClear','iWind','iOrient','iBay','iBoost','iRailsys']
+  .forEach(id=>$(id).addEventListener('input',render));
+$('btnPrint').addEventListener('click',()=>window.print());
+render();
+</script>
+</body>
+</html>
